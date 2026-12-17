@@ -37,6 +37,7 @@ docs/
 
 - **[SIMULATION_LOD.md](./architecture/SIMULATION_LOD.md)** — Deterministic hierarchical simulation LOD policy and implementation plan
 - **[SPATIAL_HIT_TESTING.md](./architecture/SPATIAL_HIT_TESTING.md)** — StonePotatoes uniform-grid technique adapted for deterministic map hit testing
+- **[AUCTION_MARKET_PRICING.md](./architecture/AUCTION_MARKET_PRICING.md)** — StonePotatoes stock-sensitive market pricing adapted for deterministic recruit auctions
 
 ## 📜 敘事 (narrative/)
 

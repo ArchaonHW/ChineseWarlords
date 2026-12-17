@@ -21,12 +21,18 @@ struct AuctionLot {
     std::int64_t increment = 10;
     std::int64_t rivalMaxBid = 70;
     std::int64_t durationDays = 3;
+    // Optional StonePotatoes-style stock-sensitive pricing snapshot.
+    // A zero target preserves the fixed prices used by /1 content.
+    std::int64_t marketStock = 0;
+    std::int64_t marketTargetStock = 0;
+    std::int64_t marketResponseBps = 0;
     static Gameplay::Result<AuctionLot> Load(const std::string& path);
 };
 
 class AuctionHouseState {
 public:
-    static constexpr std::string_view SCHEMA = "potato.auction_state/1";
+    static constexpr std::string_view SCHEMA = "potato.auction_state/2";
+    static constexpr std::string_view LEGACY_SCHEMA = "potato.auction_state/1";
 
     bool Open() const { return open_; }
     bool Settled() const { return settled_; }
@@ -53,6 +59,10 @@ private:
     std::int64_t closesOnDay_ = 0;
     std::int64_t playerMaxBid_ = 0;
     std::int64_t clearingPrice_ = 0;
+    // Snapshot adjusted terms at Start so content edits cannot change an
+    // auction that is already open. Zero marks an unstarted or legacy state.
+    std::int64_t effectiveOpeningBid_ = 0;
+    std::int64_t effectiveRivalMaxBid_ = 0;
     bool open_ = false;
     bool settled_ = false;
 };

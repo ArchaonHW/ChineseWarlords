@@ -1,8 +1,12 @@
 #include "Campaign/Auction/AuctionHouse.h"
 #include "Campaign/State/CampaignState.h"
 
+#include <chrono>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <system_error>
 
 namespace {
 int failures = 0;
@@ -12,6 +16,21 @@ void Check(bool ok, const char* message) {
         ++failures;
     }
 }
+
+std::string WriteTemporaryJson(const char* contents) {
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const auto path = std::filesystem::temp_directory_path() /
+        ("potato_auction_test_" + std::to_string(stamp) + ".json");
+    std::ofstream out(path, std::ios::binary);
+    out << contents;
+    out.close();
+    return path.string();
+}
+
+void RemoveTemporaryJson(const std::string& path) {
+    std::error_code error;
+    std::filesystem::remove(path, error);
+}
 }
 
 int main() {
@@ -19,8 +38,29 @@ int main() {
     auto lotContent = AuctionLot::Load(
         std::string(POTATO_AUCTION_DIR) + "/militia_contract.json");
     Check(lotContent.ok() && lotContent.value.id == "militia_contract" &&
-              lotContent.value.durationDays == 3,
-          "load versioned auction lot content");
+              lotContent.value.durationDays == 3 &&
+              lotContent.value.marketStock == 50 &&
+              lotContent.value.marketTargetStock == 100 &&
+              lotContent.value.marketResponseBps == 1000,
+          "load versioned auction lot with market pricing");
+    const std::string legacyLotPath = WriteTemporaryJson(
+        R"({"schema":"potato.auction_lot/1","id":"legacy_contract","title":"舊式招募契約","reward_squad":"鄉勇營","opening_bid":40,"minimum_increment":10,"rival_max_bid":70,"duration_days":3})");
+    auto legacyLot = AuctionLot::Load(legacyLotPath);
+    RemoveTemporaryJson(legacyLotPath);
+    Check(legacyLot.ok() && legacyLot.value.id == "legacy_contract" &&
+              legacyLot.value.marketTargetStock == 0,
+          "load legacy lot content with unchanged fixed prices");
+    const std::string invalidLotPath = WriteTemporaryJson(
+        R"({"schema":"potato.auction_lot/2","id":"bad_market","title":"錯誤市場資料","reward_squad":"鄉勇營","opening_bid":40,"minimum_increment":10,"rival_max_bid":70,"duration_days":3,"market_stock":50,"market_target_stock":0,"market_response_bps":1000})");
+    auto invalidLot = AuctionLot::Load(invalidLotPath);
+    RemoveTemporaryJson(invalidLotPath);
+    Check(!invalidLot.ok(), "reject invalid market pricing content");
+    const std::string missingMarketPath = WriteTemporaryJson(
+        R"({"schema":"potato.auction_lot/2","id":"missing_market","title":"缺少市場庫存","reward_squad":"鄉勇營","opening_bid":40,"minimum_increment":10,"rival_max_bid":70,"duration_days":3,"market_stock":0,"market_target_stock":0,"market_response_bps":0})");
+    auto missingMarketLot = AuctionLot::Load(missingMarketPath);
+    RemoveTemporaryJson(missingMarketPath);
+    Check(!missingMarketLot.ok(),
+          "require a positive target stock for schema version 2");
     CampaignState campaign;
     Posting seed;
     seed.credit = {Account::Materiel, 200};
@@ -28,26 +68,50 @@ int main() {
     seed.memo = "seed";
     Check(campaign.GetLedger().Post(seed).ok(), "seed campaign funds");
 
+    AuctionLot fractionalLot = lotContent.value;
+    fractionalLot.id = "fractional_market_quote";
+    fractionalLot.openingBid = 19;
+    fractionalLot.rivalMaxBid = 0;
+    fractionalLot.marketStock = 1;
+    fractionalLot.marketTargetStock = 10;
+    CampaignState fractionalCampaign;
+    Check(fractionalCampaign.GetLedger().Post(seed).ok(),
+          "seed fractional pricing test funds");
+    Check(fractionalCampaign.GetAuction().Start(fractionalLot, 0).ok(),
+          "start fractional pricing test auction");
+    Check(!fractionalCampaign.GetAuction().Bid(
+              fractionalCampaign.GetLedger(), fractionalLot, 19, 0).ok() &&
+              fractionalCampaign.GetAuction().Bid(
+                  fractionalCampaign.GetLedger(), fractionalLot, 20, 0).ok(),
+          "retain fractional scarcity adjustment before integer truncation");
+
     AuctionLot lot = std::move(lotContent.value);
+    AuctionLot changedMarket = lot;
+    changedMarket.marketStock = changedMarket.marketTargetStock;
     AuctionHouseState& auction = campaign.GetAuction();
     Check(auction.Start(lot, 2).ok(), "open auction");
-    Check(!auction.Bid(campaign.GetLedger(), lot, 39, 2).ok(),
-          "reject below opening price without mutation");
+    const auto activeAuctionJson = auction.ToJson();
+    const auto* activeAuctionSchema = activeAuctionJson.FindString("schema");
+    Check(activeAuctionSchema &&
+              *activeAuctionSchema == AuctionHouseState::SCHEMA,
+          "save active market quote with the current auction schema");
+    Check(!auction.Bid(campaign.GetLedger(), changedMarket, 41, 2).ok(),
+          "reject bid below the scarcity-adjusted opening price");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 200,
           "rejected bid leaves balance intact");
-    Check(auction.Bid(campaign.GetLedger(), lot, 100, 2).ok(),
+    Check(auction.Bid(campaign.GetLedger(), changedMarket, 100, 2).ok(),
           "reserve the player's proxy maximum");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 100 &&
               campaign.GetLedger().Balance(Account::AuctionEscrow) == 100,
           "bid moves funds into escrow");
-    Check(!auction.Bid(campaign.GetLedger(), lot, 105, 2).ok(),
+    Check(!auction.Bid(campaign.GetLedger(), changedMarket, 105, 2).ok(),
           "enforce minimum increment on a raised bid");
-    Check(!auction.Bid(campaign.GetLedger(), lot, 300, 2).ok(),
+    Check(!auction.Bid(campaign.GetLedger(), changedMarket, 300, 2).ok(),
           "reject bids beyond available funds");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 100 &&
               campaign.GetLedger().Balance(Account::AuctionEscrow) == 100,
           "rejected bid updates leave escrow and available funds unchanged");
-    Check(auction.Bid(campaign.GetLedger(), lot, 110, 2).ok(),
+    Check(auction.Bid(campaign.GetLedger(), changedMarket, 110, 2).ok(),
           "raise maximum by the required increment");
 
     auto saved = campaign.ToJson();
@@ -56,21 +120,31 @@ int main() {
     Check(restored.ok() && restored.value.GetAuction().Open() &&
               restored.value.GetAuction().PlayerMaxBid() == 110,
           "round-trip active auction");
-    Check(!auction.Settle(campaign, lot, 4).ok(),
+    Check(!auction.Settle(campaign, changedMarket, 4).ok(),
           "auction cannot settle before deadline");
     Check(campaign.GetLedger().Balance(Account::AuctionEscrow) == 110,
           "early settlement attempt leaves escrow untouched");
-    auto settled = auction.Settle(campaign, lot, 5);
+    CampaignState resumed = std::move(restored.value);
+    auto settled = resumed.GetAuction().Settle(resumed, changedMarket, 5);
     Check(settled.ok() && settled.value, "win against proxy bidder");
-    Check(auction.ClearingPrice() == 80,
-          "second-price settlement uses rival max plus increment");
-    Check(campaign.GetLedger().Balance(Account::Materiel) == 120 &&
-              campaign.GetLedger().Balance(Account::AuctionEscrow) == 0 &&
-              campaign.GetLedger().Balance(Account::AuctionTreasury) == 80,
+    Check(resumed.GetAuction().ClearingPrice() == 83,
+          "settlement uses the saved scarcity-adjusted rival bid plus increment");
+    Check(resumed.GetLedger().Balance(Account::Materiel) == 117 &&
+              resumed.GetLedger().Balance(Account::AuctionEscrow) == 0 &&
+              resumed.GetLedger().Balance(Account::AuctionTreasury) == 83,
           "settlement charges clearing price and releases surplus escrow");
-    Check(!campaign.GetRoster().empty() &&
-              campaign.GetRoster().back().name == lot.rewardSquad,
+    Check(!resumed.GetRoster().empty() &&
+              resumed.GetRoster().back().name == lot.rewardSquad,
           "winning bid grants recruit contract");
+
+    auto legacyState = Potato::Gameplay::JsonValue::Parse(
+        R"({"schema":"potato.auction_state/1","lot_id":"militia_contract","closes_on_day":3,"player_max_bid":50,"clearing_price":0,"open":true,"settled":false})");
+    auto restoredLegacyState = legacyState.ok()
+        ? AuctionHouseState::FromJson(legacyState.value)
+        : Potato::Gameplay::Fail<AuctionHouseState>("parse", "invalid fixture");
+    Check(restoredLegacyState.ok() && restoredLegacyState.value.Open() &&
+              restoredLegacyState.value.PlayerMaxBid() == 50,
+          "load a legacy active auction state without price snapshots");
 
     auto invalid = Potato::Gameplay::JsonValue::Parse(
         R"({"schema":"bad.schema/1","lot_id":"lot","closes_on_day":3,"player_max_bid":0,"clearing_price":0,"open":false,"settled":false})");
