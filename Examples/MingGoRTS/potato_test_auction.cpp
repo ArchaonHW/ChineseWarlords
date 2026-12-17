@@ -99,6 +99,8 @@ int main() {
     Check(activeAuctionJson["effective_increment"].IsInt() &&
               activeAuctionJson["effective_increment"].AsInt() == lot.increment,
           "save the opening minimum increment with the market quote");
+    Check(AuctionHouseState::FromJson(activeAuctionJson).ok(),
+          "accept an open auction before its first bid");
     Check(!auction.Bid(campaign.GetLedger(), changedMarket, 41, 2).ok(),
           "reject bid below the scarcity-adjusted opening price");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 200,
@@ -167,6 +169,17 @@ int main() {
     Check(missingIncrementState.ok() &&
               !AuctionHouseState::FromJson(missingIncrementState.value).ok(),
           "reject current auction state without its increment snapshot");
+    auto underOpeningBidState = Potato::Gameplay::JsonValue::Parse(
+        R"({"schema":"potato.auction_state/3","lot_id":"militia_contract","closes_on_day":3,"player_max_bid":20,"clearing_price":0,"effective_opening_bid":42,"effective_rival_max_bid":73,"effective_increment":10,"open":true,"settled":false})");
+    Check(underOpeningBidState.ok() &&
+              !AuctionHouseState::FromJson(underOpeningBidState.value).ok(),
+          "reject a saved proxy bid below the opening price");
+    auto legacyUnderOpeningBidState = Potato::Gameplay::JsonValue::Parse(
+        R"({"schema":"potato.auction_state/2","lot_id":"militia_contract","closes_on_day":3,"player_max_bid":20,"clearing_price":0,"effective_opening_bid":42,"effective_rival_max_bid":73,"open":true,"settled":false})");
+    Check(legacyUnderOpeningBidState.ok() &&
+              !AuctionHouseState::FromJson(
+                  legacyUnderOpeningBidState.value).ok(),
+          "reject a schema 2 proxy bid below the opening snapshot");
 
     auto invalid = Potato::Gameplay::JsonValue::Parse(
         R"({"schema":"bad.schema/1","lot_id":"lot","closes_on_day":3,"player_max_bid":0,"clearing_price":0,"open":false,"settled":false})");

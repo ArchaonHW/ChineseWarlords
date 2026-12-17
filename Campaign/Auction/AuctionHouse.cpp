@@ -307,6 +307,9 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
         state.effectiveIncrement_ > Ledger::MAX_AMOUNT ||
         ((marketSchema || currentSchema) && (state.open_ || state.settled_) &&
          state.effectiveOpeningBid_ == 0) ||
+        ((marketSchema || currentSchema) && state.open_ &&
+         state.playerMaxBid_ > 0 &&
+         state.playerMaxBid_ < state.effectiveOpeningBid_) ||
         (currentSchema && (state.open_ || state.settled_) &&
          state.effectiveIncrement_ == 0) ||
         (state.open_ && (state.settled_ || state.lotId_.empty() ||

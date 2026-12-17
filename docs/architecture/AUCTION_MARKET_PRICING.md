@@ -26,3 +26,6 @@ remains readable and keeps its earlier behavior for the unsnapshotted
 increment. Active and settled `/2` states retain that schema when serialized.
 Legacy auction state schema `/1` remains readable and preserves its fixed
 content behavior.
+
+An active `/2` or `/3` state may have no bids yet. When a proxy maximum is
+present, it must be at least the saved effective opening price.
