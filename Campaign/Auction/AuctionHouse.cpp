@@ -131,6 +131,7 @@ Gameplay::Result<bool> AuctionHouseState::Start(const AuctionLot& lot,
     closesOnDay_ = day + lot.durationDays;
     effectiveOpeningBid_ = MarketAdjustedPrice(lot.openingBid, lot);
     effectiveRivalMaxBid_ = MarketAdjustedPrice(lot.rivalMaxBid, lot);
+    effectiveIncrement_ = lot.increment;
     open_ = true;
     return Gameplay::Ok(true);
 }
@@ -147,10 +148,12 @@ Gameplay::Result<bool> AuctionHouseState::Bid(Ledger& ledger,
     }
     const std::int64_t openingBid = effectiveOpeningBid_ > 0
         ? effectiveOpeningBid_ : lot.openingBid;
+    const std::int64_t increment = effectiveIncrement_ > 0
+        ? effectiveIncrement_ : lot.increment;
     const std::int64_t minimum = playerMaxBid_ == 0
         ? openingBid
-        : (playerMaxBid_ > Ledger::MAX_AMOUNT - lot.increment
-               ? Ledger::MAX_AMOUNT : playerMaxBid_ + lot.increment);
+        : (playerMaxBid_ > Ledger::MAX_AMOUNT - increment
+               ? Ledger::MAX_AMOUNT : playerMaxBid_ + increment);
     if (amount < minimum || amount > Ledger::MAX_AMOUNT) {
         return Gameplay::Fail<bool>("auction", "bid is below the minimum increment");
     }
@@ -181,11 +184,13 @@ Gameplay::Result<bool> AuctionHouseState::Settle(CampaignState& campaign,
         ? effectiveOpeningBid_ : lot.openingBid;
     const std::int64_t rivalMaxBid = effectiveOpeningBid_ > 0
         ? effectiveRivalMaxBid_ : lot.rivalMaxBid;
+    const std::int64_t increment = effectiveIncrement_ > 0
+        ? effectiveIncrement_ : lot.increment;
     const bool wins = playerMaxBid_ > rivalMaxBid;
     const std::int64_t price = wins
         ? std::min(playerMaxBid_, std::max(openingBid,
-              rivalMaxBid > Ledger::MAX_AMOUNT - lot.increment
-                  ? Ledger::MAX_AMOUNT : rivalMaxBid + lot.increment))
+              rivalMaxBid > Ledger::MAX_AMOUNT - increment
+                  ? Ledger::MAX_AMOUNT : rivalMaxBid + increment))
         : 0;
     if (wins) {
         if (const char* why = CanEnlist(campaign, lot.rewardSquad)) {
@@ -229,10 +234,14 @@ Gameplay::Result<bool> AuctionHouseState::Settle(CampaignState& campaign,
 Gameplay::JsonValue AuctionHouseState::ToJson() const {
     using Gameplay::JsonValue;
     JsonValue::Object o;
-    const bool legacySnapshot = (open_ || settled_) &&
+    const bool hasAuctionSnapshot = open_ || settled_;
+    const bool legacySnapshot = hasAuctionSnapshot &&
                                 effectiveOpeningBid_ == 0;
-    o["schema"] = JsonValue::String(std::string(
-        legacySnapshot ? LEGACY_SCHEMA : SCHEMA));
+    const bool priorMarketSnapshot = hasAuctionSnapshot &&
+        effectiveOpeningBid_ > 0 && effectiveIncrement_ == 0;
+    const auto schema = legacySnapshot ? LEGACY_SCHEMA
+        : priorMarketSnapshot ? MARKET_SCHEMA : SCHEMA;
+    o["schema"] = JsonValue::String(std::string(schema));
     o["lot_id"] = JsonValue::String(lotId_);
     o["closes_on_day"] = JsonValue::Int(closesOnDay_);
     o["player_max_bid"] = JsonValue::Int(playerMaxBid_);
@@ -240,6 +249,9 @@ Gameplay::JsonValue AuctionHouseState::ToJson() const {
     if (!legacySnapshot) {
         o["effective_opening_bid"] = JsonValue::Int(effectiveOpeningBid_);
         o["effective_rival_max_bid"] = JsonValue::Int(effectiveRivalMaxBid_);
+    }
+    if (!legacySnapshot && !priorMarketSnapshot) {
+        o["effective_increment"] = JsonValue::Int(effectiveIncrement_);
     }
     o["open"] = JsonValue::Bool(open_);
     o["settled"] = JsonValue::Bool(settled_);
@@ -251,8 +263,10 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
     const std::string* schema = doc.FindString("schema");
     const std::string* lot = doc.FindString("lot_id");
     const bool legacySchema = schema && *schema == LEGACY_SCHEMA;
+    const bool marketSchema = schema && *schema == MARKET_SCHEMA;
     const bool currentSchema = schema && *schema == SCHEMA;
-    if ((!legacySchema && !currentSchema) || !lot || lot->size() > 64 ||
+    if ((!legacySchema && !marketSchema && !currentSchema) ||
+        !lot || lot->size() > 64 ||
         !doc["closes_on_day"].IsInt() ||
         !doc["player_max_bid"].IsInt() ||
         !doc["clearing_price"].IsInt() ||
@@ -264,7 +278,7 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
     state.closesOnDay_ = doc["closes_on_day"].AsInt();
     state.playerMaxBid_ = doc["player_max_bid"].AsInt();
     state.clearingPrice_ = doc["clearing_price"].AsInt();
-    if (currentSchema) {
+    if (marketSchema || currentSchema) {
         if (!doc["effective_opening_bid"].IsInt() ||
             !doc["effective_rival_max_bid"].IsInt()) {
             return Gameplay::Fail<AuctionHouseState>(
@@ -272,6 +286,13 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
         }
         state.effectiveOpeningBid_ = doc["effective_opening_bid"].AsInt();
         state.effectiveRivalMaxBid_ = doc["effective_rival_max_bid"].AsInt();
+    }
+    if (currentSchema) {
+        if (!doc["effective_increment"].IsInt()) {
+            return Gameplay::Fail<AuctionHouseState>(
+                "schema", "auction increment snapshot field missing or mistyped");
+        }
+        state.effectiveIncrement_ = doc["effective_increment"].AsInt();
     }
     state.open_ = doc["open"].AsBool();
     state.settled_ = doc["settled"].AsBool();
@@ -282,8 +303,12 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
         state.effectiveOpeningBid_ > Ledger::MAX_AMOUNT ||
         state.effectiveRivalMaxBid_ < 0 ||
         state.effectiveRivalMaxBid_ > Ledger::MAX_AMOUNT ||
-        (currentSchema && (state.open_ || state.settled_) &&
+        state.effectiveIncrement_ < 0 ||
+        state.effectiveIncrement_ > Ledger::MAX_AMOUNT ||
+        ((marketSchema || currentSchema) && (state.open_ || state.settled_) &&
          state.effectiveOpeningBid_ == 0) ||
+        (currentSchema && (state.open_ || state.settled_) &&
+         state.effectiveIncrement_ == 0) ||
         (state.open_ && (state.settled_ || state.lotId_.empty() ||
                          state.closesOnDay_ == 0 ||
                          state.clearingPrice_ != 0)) ||
@@ -293,7 +318,8 @@ Gameplay::Result<AuctionHouseState> AuctionHouseState::FromJson(
          (!state.lotId_.empty() || state.closesOnDay_ != 0 ||
           state.playerMaxBid_ != 0 || state.clearingPrice_ != 0 ||
           state.effectiveOpeningBid_ != 0 ||
-          state.effectiveRivalMaxBid_ != 0))) {
+          state.effectiveRivalMaxBid_ != 0 ||
+          state.effectiveIncrement_ != 0))) {
         return Gameplay::Fail<AuctionHouseState>("schema", "inconsistent auction state");
     }
     return Gameplay::Ok(std::move(state));

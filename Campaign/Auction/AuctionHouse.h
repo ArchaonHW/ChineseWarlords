@@ -31,7 +31,9 @@ struct AuctionLot {
 
 class AuctionHouseState {
 public:
-    static constexpr std::string_view SCHEMA = "potato.auction_state/2";
+    static constexpr std::string_view SCHEMA = "potato.auction_state/3";
+    static constexpr std::string_view MARKET_SCHEMA =
+        "potato.auction_state/2";
     static constexpr std::string_view LEGACY_SCHEMA = "potato.auction_state/1";
 
     bool Open() const { return open_; }
@@ -59,10 +61,11 @@ private:
     std::int64_t closesOnDay_ = 0;
     std::int64_t playerMaxBid_ = 0;
     std::int64_t clearingPrice_ = 0;
-    // Snapshot adjusted terms at Start so content edits cannot change an
-    // auction that is already open. Zero marks an unstarted or legacy state.
+    // Snapshot price terms at Start so content edits cannot change an open
+    // auction. Zero marks an unstarted or legacy state without that snapshot.
     std::int64_t effectiveOpeningBid_ = 0;
     std::int64_t effectiveRivalMaxBid_ = 0;
+    std::int64_t effectiveIncrement_ = 0;
     bool open_ = false;
     bool settled_ = false;
 };

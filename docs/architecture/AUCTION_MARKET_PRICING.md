@@ -19,7 +19,10 @@ Auction lot schema `/2` requires `market_stock`, `market_target_stock`, and
 capped at one million. Response is bounded to 0–10000 basis points. Schema
 `/1` remains loadable and keeps its fixed prices.
 
-The effective opening and rival prices are captured when an auction starts.
-Auction state schema `/2` saves those values so a campaign save and a later
-content update cannot alter the terms of an open auction. Legacy auction
-state schema `/1` remains readable and preserves its fixed-content behavior.
+The effective opening price, rival price, and minimum increment are captured
+when an auction starts. Auction state schema `/3` saves all three so a campaign
+save and later content update cannot alter those pricing terms. Schema `/2`
+remains readable and keeps its earlier behavior for the unsnapshotted
+increment. Active and settled `/2` states retain that schema when serialized.
+Legacy auction state schema `/1` remains readable and preserves its fixed
+content behavior.
