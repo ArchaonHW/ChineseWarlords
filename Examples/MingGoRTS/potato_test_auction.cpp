@@ -101,6 +101,11 @@ int main() {
           "save the opening minimum increment with the market quote");
     Check(AuctionHouseState::FromJson(activeAuctionJson).ok(),
           "accept an open auction before its first bid");
+    Check(!auction.Bid(campaign.GetLedger(), changedMarket, 100, -1).ok(),
+          "reject a bid with a negative campaign day");
+    Check(campaign.GetLedger().Balance(Account::Materiel) == 200 &&
+              campaign.GetLedger().Balance(Account::AuctionEscrow) == 0,
+          "negative-day bid leaves funds and escrow unchanged");
     Check(!auction.Bid(campaign.GetLedger(), changedMarket, 41, 2).ok(),
           "reject bid below the scarcity-adjusted opening price");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 200,

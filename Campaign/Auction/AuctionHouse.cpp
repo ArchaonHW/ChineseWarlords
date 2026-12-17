@@ -143,6 +143,9 @@ Gameplay::Result<bool> AuctionHouseState::Bid(Ledger& ledger,
     if (!open_ || settled_ || !ValidLot(lot) || lot.id != lotId_) {
         return Gameplay::Fail<bool>("auction", "auction is not open");
     }
+    if (day < 0) {
+        return Gameplay::Fail<bool>("auction", "campaign day cannot be negative");
+    }
     if (day >= closesOnDay_) {
         return Gameplay::Fail<bool>("auction", "bidding has closed");
     }
