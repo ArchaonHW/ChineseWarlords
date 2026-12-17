@@ -88,6 +88,7 @@ int main() {
     AuctionLot lot = std::move(lotContent.value);
     AuctionLot changedMarket = lot;
     changedMarket.marketStock = changedMarket.marketTargetStock;
+    changedMarket.increment = 200;
     AuctionHouseState& auction = campaign.GetAuction();
     Check(auction.Start(lot, 2).ok(), "open auction");
     const auto activeAuctionJson = auction.ToJson();
@@ -95,6 +96,9 @@ int main() {
     Check(activeAuctionSchema &&
               *activeAuctionSchema == AuctionHouseState::SCHEMA,
           "save active market quote with the current auction schema");
+    Check(activeAuctionJson["effective_increment"].IsInt() &&
+              activeAuctionJson["effective_increment"].AsInt() == lot.increment,
+          "save the opening minimum increment with the market quote");
     Check(!auction.Bid(campaign.GetLedger(), changedMarket, 41, 2).ok(),
           "reject bid below the scarcity-adjusted opening price");
     Check(campaign.GetLedger().Balance(Account::Materiel) == 200,
@@ -145,6 +149,24 @@ int main() {
     Check(restoredLegacyState.ok() && restoredLegacyState.value.Open() &&
               restoredLegacyState.value.PlayerMaxBid() == 50,
           "load a legacy active auction state without price snapshots");
+    auto priorMarketState = Potato::Gameplay::JsonValue::Parse(
+        R"({"schema":"potato.auction_state/2","lot_id":"militia_contract","closes_on_day":3,"player_max_bid":50,"clearing_price":0,"effective_opening_bid":42,"effective_rival_max_bid":73,"open":true,"settled":false})");
+    auto restoredPriorMarketState = priorMarketState.ok()
+        ? AuctionHouseState::FromJson(priorMarketState.value)
+        : Potato::Gameplay::Fail<AuctionHouseState>("parse", "invalid fixture");
+    const auto priorMarketRoundTrip = restoredPriorMarketState.ok()
+        ? restoredPriorMarketState.value.ToJson()
+        : Potato::Gameplay::JsonValue{};
+    const auto* priorMarketSchema = priorMarketRoundTrip.FindString("schema");
+    Check(restoredPriorMarketState.ok() && priorMarketSchema &&
+              *priorMarketSchema == "potato.auction_state/2" &&
+              !priorMarketRoundTrip["effective_increment"].IsInt(),
+          "retain schema 2 behavior for its unsnapshotted increment");
+    auto missingIncrementState = Potato::Gameplay::JsonValue::Parse(
+        R"({"schema":"potato.auction_state/3","lot_id":"militia_contract","closes_on_day":3,"player_max_bid":50,"clearing_price":0,"effective_opening_bid":42,"effective_rival_max_bid":73,"open":true,"settled":false})");
+    Check(missingIncrementState.ok() &&
+              !AuctionHouseState::FromJson(missingIncrementState.value).ok(),
+          "reject current auction state without its increment snapshot");
 
     auto invalid = Potato::Gameplay::JsonValue::Parse(
         R"({"schema":"bad.schema/1","lot_id":"lot","closes_on_day":3,"player_max_bid":0,"clearing_price":0,"open":false,"settled":false})");
