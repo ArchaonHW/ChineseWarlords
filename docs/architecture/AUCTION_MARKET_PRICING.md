@@ -29,3 +29,6 @@ content behavior.
 
 An active `/2` or `/3` state may have no bids yet. When a proxy maximum is
 present, it must be at least the saved effective opening price.
+
+Bid requests require a non-negative campaign day. Invalid dates are rejected
+before changing escrow.
