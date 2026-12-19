@@ -26,7 +26,7 @@ int main() {
                                              library);
     Check(loaded.ok, "load versioned Shan Hai Jing content");
     Check(loaded.rejected.empty(), "all shipped entries validate");
-    Check(library.Size() == 7, "seven entries are registered");
+    Check(library.Size() == 11, "eleven entries are registered");
 
     const auto* fox = library.Find("jiuweihu");
     Check(fox && fox->name == "九尾狐" &&
@@ -62,6 +62,22 @@ int main() {
     const auto* taowu = library.Find("taowu");
     Check(taowu && taowu->source == "神異經·西荒經",
           "register Taowu with its Shenyijing citation");
+
+    const auto* fenghuang = library.Find("fenghuang");
+    Check(fenghuang && fenghuang->source == "山海經·南山經·丹穴之山",
+          "register Fenghuang from the Southern Mountains chapter");
+
+    const auto* yinglong = library.Find("yinglong");
+    Check(yinglong && yinglong->section == "大荒東經",
+          "register Yinglong from the Great Wilderness Eastern chapter");
+
+    const auto* qilin = library.Find("qilin");
+    Check(qilin && qilin->source == "詩經·周南·麟之趾",
+          "register Qilin with its Shijing citation");
+
+    const auto* baize = library.Find("baize");
+    Check(baize && baize->source == "軒轅本紀",
+          "register Baize with its Xuanyuan Benji citation");
 
     bool complete = true;
     for (const auto& entry : library.Entries()) {

@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "baize",
+  "section": "軒轅本紀",
+  "name": "白澤",
+  "description": "白澤不見於山海經本文，見於軒轅本紀等後出文獻：黃帝巡狩東至海，登桓山，於海濱得白澤神獸，能言，達於萬物之情，後世奉為知鬼神、辟邪的祥瑞。",
+  "excerpt": "於海濱得白澤神獸，能言，達於萬物之情",
+  "source": "軒轅本紀",
+  "lang": {
+    "zh-tw": true
+  }
+}
