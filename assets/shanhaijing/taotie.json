@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "taotie",
+  "section": "北山經",
+  "name": "饕餮",
+  "description": "北山經記鉤吾之山有獸名狍鴞，羊身人面、目在腋下、虎齒人爪，音如嬰兒而食人；後世以之為四凶之一的饕餮，象徵貪食無厭。",
+  "excerpt": "其狀如羊身人面，其目在腋下，虎齒人爪",
+  "source": "山海經·北山經·鉤吾之山",
+  "lang": {
+    "zh-tw": true
+  }
+}
