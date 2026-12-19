@@ -22,6 +22,7 @@
 #include "Campaign/Ledger/Ledger.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Roster/Roster.h"
 #include "Campaign/State/CampaignState.h"
@@ -507,7 +508,7 @@ int main() {
                   bar.marchEta == 2,
               "topbar: in-flight dest + eta");
 
-        // Tab titles — six sections, all named.
+        // Every drawer section has a stable, non-empty title.
         for (std::size_t i = 0;
              i < Potato::Game::kOverworldTabCount; ++i) {
             const char* t = Potato::Game::OverworldTabTitle(
@@ -629,6 +630,35 @@ int main() {
         Check(crows[1].pending && crows[1].id == "ghost" &&
                   crows[1].name == "ghost",
               "drawer: pending page falls back to id");
+    }
+
+    // --- 山海 rows: source-backed entries stay visible in the drawer ---
+    {
+        const fs::path dir = TestDir();
+        WriteFile(dir, "jingwei.json",
+                  "{\"schema\":\"potato.shanhaijing/1\","
+                  "\"id\":\"jingwei\",\"section\":\"北山經\","
+                  "\"name\":\"精衛\","
+                  "\"description\":\"銜木石填海\","
+                  "\"excerpt\":\"常銜西山之木石\","
+                  "\"source\":\"山海經·北山經\","
+                  "\"lang\":{\"zh-tw\":true}}");
+        Potato::Campaign::ShanhaiLibrary lib;
+        const auto loaded =
+            Potato::Campaign::ShanhaiLibrary::Load(dir, lib);
+        Check(loaded.ok && loaded.rejected.empty() && lib.Size() == 1,
+              "drawer: shanhai library loads");
+        fs::remove(dir / "jingwei.json");
+        const auto rows = Potato::Game::ShanhaiRows(lib);
+        Check(rows.size() == 1 && rows[0].id == "jingwei" &&
+                  rows[0].name == "精衛" &&
+                  rows[0].description == "銜木石填海" &&
+                  rows[0].excerpt == "常銜西山之木石" &&
+                  rows[0].source == "山海經·北山經",
+              "drawer: shanhai row preserves entry and citation");
+        Check(std::string(Potato::Game::OverworldTabTitle(
+                  Potato::Game::OverworldTab::Shanhai)) == "山海經",
+              "drawer: shanhai tab is titled");
     }
 
     // ---------- 13.5: creation screen view-model ----------

@@ -1,0 +1,10 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "jingwei",
+  "section": "北山經",
+  "name": "精衛",
+  "description": "北山經記發鳩之山有鳥名精衛，傳說為炎帝少女女娃溺於東海後所化，常銜西山木石填海。",
+  "excerpt": "常銜西山之木石，以堙於東海",
+  "source": "山海經·北山經·發鳩之山",
+  "lang": { "zh-tw": true }
+}

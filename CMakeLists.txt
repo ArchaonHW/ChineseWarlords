@@ -679,6 +679,16 @@ target_link_libraries(potato_test_bencao_launch PotatoCampaign)
 add_test(NAME potato_test_bencao_launch
          COMMAND potato_test_bencao_launch)
 
+# Shan Hai Jing codex launch content and schema.
+add_executable(potato_test_shanhaijing
+               Examples/MingGoRTS/potato_test_shanhaijing.cpp)
+target_include_directories(potato_test_shanhaijing
+                           PRIVATE ${CMAKE_SOURCE_DIR})
+target_compile_definitions(potato_test_shanhaijing PRIVATE
+    POTATO_SHANHAI_DIR="${CMAKE_SOURCE_DIR}/assets/shanhaijing")
+target_link_libraries(potato_test_shanhaijing PotatoCampaign)
+add_test(NAME potato_test_shanhaijing COMMAND potato_test_shanhaijing)
+
 # Story 11.1 — mint-claim schema + outbox (potato.mintclaim/1)
 add_executable(potato_test_mintclaim Examples/potato_test_mintclaim.cpp)
 target_include_directories(potato_test_mintclaim PRIVATE ${CMAKE_SOURCE_DIR})
