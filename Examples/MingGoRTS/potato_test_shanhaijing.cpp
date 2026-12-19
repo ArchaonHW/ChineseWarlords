@@ -26,7 +26,7 @@ int main() {
                                              library);
     Check(loaded.ok, "load versioned Shan Hai Jing content");
     Check(loaded.rejected.empty(), "all shipped entries validate");
-    Check(library.Size() == 4, "four launch entries are registered");
+    Check(library.Size() == 7, "seven entries are registered");
 
     const auto* fox = library.Find("jiuweihu");
     Check(fox && fox->name == "九尾狐" &&
@@ -48,6 +48,20 @@ int main() {
     Check(dijiang && dijiang->source == "山海經·西山經·天山" &&
               dijiang->description.find("六足四翼") != std::string::npos,
           "register the Dijiang record from the Western Mountains chapter");
+
+    const auto* taotie = library.Find("taotie");
+    Check(taotie && taotie->name == "饕餮" &&
+              taotie->source == "山海經·北山經·鉤吾之山",
+          "register Taotie (Paoxiao) from the Northern Mountains chapter");
+
+    const auto* qiongqi = library.Find("qiongqi");
+    Check(qiongqi && qiongqi->section == "西山經" &&
+              qiongqi->excerpt.find("窮奇") != std::string::npos,
+          "register Qiongqi from the Western Mountains chapter");
+
+    const auto* taowu = library.Find("taowu");
+    Check(taowu && taowu->source == "神異經·西荒經",
+          "register Taowu with its Shenyijing citation");
 
     bool complete = true;
     for (const auto& entry : library.Entries()) {
