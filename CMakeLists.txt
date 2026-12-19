@@ -689,6 +689,16 @@ target_compile_definitions(potato_test_shanhaijing PRIVATE
 target_link_libraries(potato_test_shanhaijing PotatoCampaign)
 add_test(NAME potato_test_shanhaijing COMMAND potato_test_shanhaijing)
 
+# Four Great Classical Novels codex launch content and schema.
+add_executable(potato_test_four_classics
+               Examples/MingGoRTS/potato_test_four_classics.cpp)
+target_include_directories(potato_test_four_classics
+                           PRIVATE ${CMAKE_SOURCE_DIR})
+target_compile_definitions(potato_test_four_classics PRIVATE
+    POTATO_FOUR_CLASSICS_DIR="${CMAKE_SOURCE_DIR}/assets/classics")
+target_link_libraries(potato_test_four_classics PotatoCampaign)
+add_test(NAME potato_test_four_classics COMMAND potato_test_four_classics)
+
 # Story 11.1 — mint-claim schema + outbox (potato.mintclaim/1)
 add_executable(potato_test_mintclaim Examples/potato_test_mintclaim.cpp)
 target_include_directories(potato_test_mintclaim PRIVATE ${CMAKE_SOURCE_DIR})

@@ -38,6 +38,7 @@
 #include "Campaign/Narrative/BattleReport.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Save/SaveSystem.h"
@@ -131,6 +132,7 @@ int main() {
     Campaign::EncounterLibrary::Load("assets/encounters", encs);
     Campaign::BencaoLibrary bencaoLib;
     Campaign::ShanhaiLibrary shanhaiLib;
+    Campaign::FourClassicsLibrary fourClassicsLib;
     const auto shanhaiLoad =
         Campaign::ShanhaiLibrary::Load("assets/shanhaijing",
                                        shanhaiLib);
@@ -141,6 +143,18 @@ int main() {
     }
     for (const auto& rejected : shanhaiLoad.rejected) {
         std::fprintf(stderr, "Shan Hai Jing entry rejected (%s): %s\n",
+                     rejected.path.string().c_str(),
+                     rejected.reason.c_str());
+    }
+    const auto classicsLoad = Campaign::FourClassicsLibrary::Load(
+        "assets/classics", fourClassicsLib);
+    if (!classicsLoad.ok) {
+        std::fprintf(stderr, "Four Classics library failed: %s\n",
+                     classicsLoad.reason.c_str());
+        return 1;
+    }
+    for (const auto& rejected : classicsLoad.rejected) {
+        std::fprintf(stderr, "Four Classics entry rejected (%s): %s\n",
                      rejected.path.string().c_str(),
                      rejected.reason.c_str());
     }
@@ -841,6 +855,28 @@ int main() {
                                           entry.section.c_str());
                         ImGui::TextWrapped("%s", entry.description.c_str());
                         ImGui::TextWrapped("原典：%s",
+                                           entry.excerpt.c_str());
+                        ImGui::TextDisabled("出處：%s",
+                                            entry.source.c_str());
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("四大名著")) {
+                    ImGui::BeginChild("##four-classics-book",
+                                      ImVec2(0, 0), false);
+                    ImGui::TextWrapped(
+                        "以遊戲導讀、回目節錄與底本出處介紹四部古典小說。"
+                        "作者署名依通行歸屬，版本差異另加註說明。"
+                    );
+                    ImGui::Separator();
+                    for (const auto& entry :
+                         Game::FourClassicsRows(fourClassicsLib)) {
+                        ImGui::BulletText("%s · %s",
+                                          entry.title.c_str(),
+                                          entry.author.c_str());
+                        ImGui::TextWrapped("%s", entry.summary.c_str());
+                        ImGui::TextWrapped("回目：%s",
                                            entry.excerpt.c_str());
                         ImGui::TextDisabled("出處：%s",
                                             entry.source.c_str());

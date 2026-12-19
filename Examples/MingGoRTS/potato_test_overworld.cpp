@@ -22,6 +22,7 @@
 #include "Campaign/Ledger/Ledger.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Roster/Roster.h"
@@ -659,6 +660,34 @@ int main() {
         Check(std::string(Potato::Game::OverworldTabTitle(
                   Potato::Game::OverworldTab::Shanhai)) == "山海經",
               "drawer: shanhai tab is titled");
+    }
+
+    // --- 四大名著 rows preserve attribution and source metadata ---
+    {
+        const fs::path dir = TestDir();
+        WriteFile(dir, "sanguo.json",
+                  "{\"schema\":\"potato.classics/1\","
+                  "\"id\":\"sanguo\",\"title\":\"三國演義\","
+                  "\"author\":\"羅貫中\","
+                  "\"summary\":\"桃園結義\","
+                  "\"excerpt\":\"第一回\","
+                  "\"source\":\"三國演義·第一回\","
+                  "\"lang\":{\"zh-tw\":true}}");
+        Potato::Campaign::FourClassicsLibrary lib;
+        const auto loaded =
+            Potato::Campaign::FourClassicsLibrary::Load(dir, lib);
+        Check(loaded.ok && loaded.rejected.empty() && lib.Size() == 1,
+              "drawer: four classics library loads");
+        fs::remove(dir / "sanguo.json");
+        const auto rows = Potato::Game::FourClassicsRows(lib);
+        Check(rows.size() == 1 && rows[0].title == "三國演義" &&
+                  rows[0].author == "羅貫中" &&
+                  rows[0].summary == "桃園結義" &&
+                  rows[0].source == "三國演義·第一回",
+              "drawer: classic novel row preserves attribution and citation");
+        Check(std::string(Potato::Game::OverworldTabTitle(
+                  Potato::Game::OverworldTab::FourClassics)) == "四大名著",
+              "drawer: four classics tab is titled");
     }
 
     // ---------- 13.5: creation screen view-model ----------
