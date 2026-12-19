@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "yinglong",
+  "section": "大荒東經",
+  "name": "應龍",
+  "description": "大荒東經記應龍處南極，殺蚩尤與夸父，不得復上，故下數旱；旱而為應龍之狀，乃得大雨。應龍為黃帝助戰、司雨的神龍。",
+  "excerpt": "應龍處南極，殺蚩尤與夸父，不得復上",
+  "source": "山海經·大荒東經·凶犁土丘",
+  "lang": {
+    "zh-tw": true
+  }
+}

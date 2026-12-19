@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "qilin",
+  "section": "詩經",
+  "name": "麒麟",
+  "description": "麒麟不見於山海經本文，其源頭在詩經與春秋：麟之趾以麟喻公子之仁厚，春秋記西狩獲麟。後世以麒麟為仁獸，太平盛世方出。",
+  "excerpt": "麟之趾，振振公子",
+  "source": "詩經·周南·麟之趾",
+  "lang": {
+    "zh-tw": true
+  }
+}

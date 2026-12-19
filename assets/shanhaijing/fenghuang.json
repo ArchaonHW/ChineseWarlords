@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "fenghuang",
+  "section": "南山經",
+  "name": "鳳凰",
+  "description": "南山經記丹穴之山有鳥名鳳皇，狀如雞而五采文，首文曰德、翼文曰義、背文曰禮、膺文曰仁、腹文曰信，自歌自舞，見則天下安寧。",
+  "excerpt": "有鳥焉，其狀如雞，五采而文，名曰鳳皇",
+  "source": "山海經·南山經·丹穴之山",
+  "lang": {
+    "zh-tw": true
+  }
+}
