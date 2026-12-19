@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "qiongqi",
+  "section": "西山經",
+  "name": "窮奇",
+  "description": "西山經記邽山有獸名窮奇，狀如牛而蝟毛，音如獆狗，是食人；海內北經又記其狀如虎有翼。後世列為四凶之一，以是非顛倒為其性。",
+  "excerpt": "有獸焉，其狀如牛，蝟毛，名曰窮奇",
+  "source": "山海經·西山經·邽山",
+  "lang": {
+    "zh-tw": true
+  }
+}
