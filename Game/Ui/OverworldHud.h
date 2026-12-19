@@ -17,8 +17,10 @@ class BencaoCodex;
 class BencaoLibrary;
 class CampaignState;
 class EncounterLibrary;
+class FourClassicsLibrary;
 class IntelLedger;
 class Ledger;
+class ShanhaiLibrary;
 class WorldMap;
 class WorldState;
 } // namespace Potato::Campaign
@@ -74,10 +76,12 @@ enum class OverworldTab : std::uint8_t {
     Intel,         // 情報   — IntelLedger feed
     Roster,        // 名冊   — campaign roster
     Ledger,        // 帳冊   — recent postings
-    Codex,         // 本草   — unlocked/pending pages
+    Codex,         // 本草綱目 — unlocked/pending pages
+    Shanhai,       // 山海經 — source-cited classic entries
+    FourClassics,  // 四大名著 — source-cited novel entries
     Auction,       // 拍賣   — recruit contract proxy auction
 };
-constexpr std::size_t kOverworldTabCount = 7;
+constexpr std::size_t kOverworldTabCount = 9;
 // CJK section title ("行軍令", …) — presentation vocabulary.
 const char* OverworldTabTitle(OverworldTab t);
 
@@ -146,6 +150,29 @@ struct CodexRow {
 };
 std::vector<CodexRow> CodexRows(const Campaign::BencaoLibrary& lib,
                                 const Campaign::BencaoCodex& codex);
+
+// 山海經 — source-backed entries in canonical registry order.
+struct ShanhaiRow {
+    std::string id;
+    std::string section;
+    std::string name;
+    std::string description;
+    std::string excerpt;
+    std::string source;
+};
+std::vector<ShanhaiRow> ShanhaiRows(
+    const Campaign::ShanhaiLibrary& library);
+
+struct FourClassicsRow {
+    std::string id;
+    std::string title;
+    std::string author;
+    std::string summary;
+    std::string excerpt;
+    std::string source;
+};
+std::vector<FourClassicsRow> FourClassicsRows(
+    const Campaign::FourClassicsLibrary& library);
 
 // --- two-step march --------------------------------------------
 //

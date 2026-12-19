@@ -1,0 +1,10 @@
+{
+  "schema": "potato.classics/1",
+  "id": "sanguo",
+  "title": "三國演義",
+  "author": "羅貫中",
+  "summary": "劉備、關羽、張飛桃園結義，黃巾之亂揭開群雄並起、天下分合的歷史長卷。",
+  "excerpt": "第一回：宴桃園豪傑三結義，斬黃巾英雄首立功",
+  "source": "《三國演義》·第一回",
+  "lang": { "zh-tw": true }
+}
