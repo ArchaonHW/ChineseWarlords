@@ -38,7 +38,9 @@
 #include "Campaign/Narrative/BattleReport.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/IntelLedger.h"
+#include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Save/SaveSystem.h"
 #include "Campaign/State/CampaignState.h"
 #include "Campaign/World/Encounter.h"
@@ -129,6 +131,33 @@ int main() {
     Campaign::EncounterLibrary encs;
     Campaign::EncounterLibrary::Load("assets/encounters", encs);
     Campaign::BencaoLibrary bencaoLib;
+    Campaign::ShanhaiLibrary shanhaiLib;
+    Campaign::FourClassicsLibrary fourClassicsLib;
+    const auto shanhaiLoad =
+        Campaign::ShanhaiLibrary::Load("assets/shanhaijing",
+                                       shanhaiLib);
+    if (!shanhaiLoad.ok) {
+        std::fprintf(stderr, "Shan Hai Jing library failed: %s\n",
+                     shanhaiLoad.reason.c_str());
+        return 1;
+    }
+    for (const auto& rejected : shanhaiLoad.rejected) {
+        std::fprintf(stderr, "Shan Hai Jing entry rejected (%s): %s\n",
+                     rejected.path.string().c_str(),
+                     rejected.reason.c_str());
+    }
+    const auto classicsLoad = Campaign::FourClassicsLibrary::Load(
+        "assets/classics", fourClassicsLib);
+    if (!classicsLoad.ok) {
+        std::fprintf(stderr, "Four Classics library failed: %s\n",
+                     classicsLoad.reason.c_str());
+        return 1;
+    }
+    for (const auto& rejected : classicsLoad.rejected) {
+        std::fprintf(stderr, "Four Classics entry rejected (%s): %s\n",
+                     rejected.path.string().c_str(),
+                     rejected.reason.c_str());
+    }
     auto auctionLotResult =
         Campaign::AuctionLot::Load("assets/auctions/militia_contract.json");
     if (!auctionLotResult.ok()) {
@@ -765,18 +794,94 @@ int main() {
                     }
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("本草")) {
-                    for (const auto& e :
-                         Game::CodexRows(
-                             bencaoLib, run->state.GetCodex())) {
-                        if (e.pending) {
-                            ImGui::TextDisabled("%s（待補鈔）",
-                                                e.name.c_str());
-                        } else {
-                            ImGui::BulletText("%s",
-                                              e.name.c_str());
-                        }
+                if (ImGui::BeginTabItem("本草綱目")) {
+                    ImGui::BeginChild("##bencao-book", ImVec2(0, 0),
+                                      false);
+                    ImGui::TextWrapped(
+                        "李時珍（1518–1593）編纂的本草文獻。"
+                        "以下收錄遊戲解鎖條目，供歷史敘事查閱，"
+                        "不作醫療建議。");
+                    ImGui::Separator();
+                    const auto rows = Game::CodexRows(
+                        bencaoLib, run->state.GetCodex());
+                    if (rows.empty()) {
+                        ImGui::TextDisabled("尚無已解鎖或待補鈔條目。");
                     }
+                    for (const auto& entry : rows) {
+                        if (entry.pending) {
+                            ImGui::TextDisabled("%s（待補鈔）",
+                                                entry.name.c_str());
+                            continue;
+                        }
+                        ImGui::BulletText("%s · %s", entry.name.c_str(),
+                                          entry.category.c_str());
+                        const Campaign::BencaoEntry* text =
+                            bencaoLib.Find(entry.id);
+                        if (!text) continue;
+                        if (!text->aliases.empty()) {
+                            std::string aliases = "釋名：";
+                            for (std::size_t i = 0;
+                                 i < text->aliases.size(); ++i) {
+                                if (i != 0) aliases += "、";
+                                aliases += text->aliases[i];
+                            }
+                            ImGui::TextWrapped("%s", aliases.c_str());
+                        }
+                        if (!text->origin.empty()) {
+                            ImGui::TextWrapped("集解：%s",
+                                               text->origin.c_str());
+                        }
+                        ImGui::TextWrapped("性味歸經：%s",
+                                           text->nature.c_str());
+                        ImGui::TextWrapped("主治：%s",
+                                           text->indications.c_str());
+                        ImGui::TextDisabled("出處：%s",
+                                            text->source.c_str());
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("山海經")) {
+                    ImGui::BeginChild("##shanhai-book", ImVec2(0, 0),
+                                      false);
+                    ImGui::TextWrapped(
+                        "山川、神祇與異獸的古代地理博物記。"
+                        "原典節錄附卷篇出處，白話箋注為遊戲改寫。");
+                    ImGui::Separator();
+                    for (const auto& entry :
+                         Game::ShanhaiRows(shanhaiLib)) {
+                        ImGui::BulletText("%s · %s",
+                                          entry.name.c_str(),
+                                          entry.section.c_str());
+                        ImGui::TextWrapped("%s", entry.description.c_str());
+                        ImGui::TextWrapped("原典：%s",
+                                           entry.excerpt.c_str());
+                        ImGui::TextDisabled("出處：%s",
+                                            entry.source.c_str());
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("四大名著")) {
+                    ImGui::BeginChild("##four-classics-book",
+                                      ImVec2(0, 0), false);
+                    ImGui::TextWrapped(
+                        "以遊戲導讀、回目節錄與底本出處介紹四部古典小說。"
+                        "作者署名依通行歸屬，版本差異另加註說明。"
+                    );
+                    ImGui::Separator();
+                    for (const auto& entry :
+                         Game::FourClassicsRows(fourClassicsLib)) {
+                        ImGui::BulletText("%s · %s",
+                                          entry.title.c_str(),
+                                          entry.author.c_str());
+                        ImGui::TextWrapped("%s", entry.summary.c_str());
+                        ImGui::TextWrapped("回目：%s",
+                                           entry.excerpt.c_str());
+                        ImGui::TextDisabled("出處：%s",
+                                            entry.source.c_str());
+                    }
+                    ImGui::EndChild();
                     ImGui::EndTabItem();
                 }
                 ImGui::EndTabBar();

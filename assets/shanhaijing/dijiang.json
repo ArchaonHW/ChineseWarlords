@@ -1,0 +1,10 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "dijiang",
+  "section": "西山經",
+  "name": "帝江",
+  "description": "西山經記天山有神，形如黃囊、色赤如丹火，六足四翼而無面目，並以知歌舞為異。",
+  "excerpt": "其狀如黃囊，赤如丹火，六足四翼",
+  "source": "山海經·西山經·天山",
+  "lang": { "zh-tw": true }
+}

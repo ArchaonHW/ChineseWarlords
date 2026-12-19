@@ -4,6 +4,8 @@
 #include "Campaign/Ledger/Ledger.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Narrative/FourClassics.h"
+#include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/State/CampaignState.h"
 #include "Campaign/World/March.h"
 #include "Campaign/World/WorldMap.h"
@@ -52,7 +54,9 @@ const char* OverworldTabTitle(OverworldTab t) {
         case OverworldTab::Intel:      return "情報";
         case OverworldTab::Roster:     return "名冊";
         case OverworldTab::Ledger:     return "帳冊";
-        case OverworldTab::Codex:      return "本草";
+        case OverworldTab::Codex:      return "本草綱目";
+        case OverworldTab::Shanhai:    return "山海經";
+        case OverworldTab::FourClassics: return "四大名著";
         case OverworldTab::Auction:    return "拍賣";
     }
     return "?";
@@ -163,6 +167,28 @@ std::vector<CodexRow> CodexRows(
     }
     for (const Campaign::PendingPage& p : codex.Pending()) {
         add(p.id, true);
+    }
+    return rows;
+}
+
+std::vector<ShanhaiRow> ShanhaiRows(
+    const Campaign::ShanhaiLibrary& library) {
+    std::vector<ShanhaiRow> rows;
+    rows.reserve(library.Size());
+    for (const Campaign::ShanhaiEntry& entry : library.Entries()) {
+        rows.push_back({entry.id, entry.section, entry.name,
+                        entry.description, entry.excerpt, entry.source});
+    }
+    return rows;
+}
+
+std::vector<FourClassicsRow> FourClassicsRows(
+    const Campaign::FourClassicsLibrary& library) {
+    std::vector<FourClassicsRow> rows;
+    rows.reserve(library.Size());
+    for (const Campaign::FourClassicsEntry& entry : library.Entries()) {
+        rows.push_back({entry.id, entry.title, entry.author, entry.summary,
+                        entry.excerpt, entry.source});
     }
     return rows;
 }

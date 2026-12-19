@@ -1,0 +1,10 @@
+{
+  "schema": "potato.classics/1",
+  "id": "shuihu",
+  "title": "水滸傳",
+  "author": "施耐庵（傳）",
+  "summary": "洪太尉奉命祈禳瘟疫，誤開伏魔殿封印，百八星宿流布人間，為梁山群雄的故事揭幕。",
+  "excerpt": "楔子：張天師祈禳瘟疫，洪太尉誤走妖魔",
+  "source": "《水滸傳》（百回本）·楔子",
+  "lang": { "zh-tw": true }
+}
