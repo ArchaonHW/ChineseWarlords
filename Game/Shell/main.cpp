@@ -904,7 +904,7 @@ int main() {
                                           pack.version.c_str());
                         ImGui::Text("%s · %s", pack.era.c_str(),
                                     pack.civilization.c_str());
-                        ImGui::Text("領袖：%s（在位%s）",
+                        ImGui::Text("代表人物：%s（相關年代：%s）",
                                     pack.leader.c_str(),
                                     pack.leaderReign.c_str());
                         ImGui::TextWrapped("%s", pack.summary.c_str());
