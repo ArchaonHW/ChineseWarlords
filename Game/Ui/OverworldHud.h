@@ -183,6 +183,10 @@ struct DlcUnitRow {
     std::string sourceTitle;
     std::string sourceUrl;
 };
+struct DlcSourceRow {
+    std::string title;
+    std::string url;
+};
 struct DlcRow {
     std::string id;
     std::string title;
@@ -193,6 +197,7 @@ struct DlcRow {
     std::string leaderReign;
     std::string summary;
     std::vector<DlcUnitRow> units;
+    std::vector<DlcSourceRow> sources;
 };
 std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library);
 

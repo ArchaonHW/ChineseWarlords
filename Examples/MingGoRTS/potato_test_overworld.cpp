@@ -717,8 +717,10 @@ int main() {
         Check(rows.size() == 1 && rows[0].leader == "拉美西斯二世" &&
                   rows[0].units.size() == 1 &&
                   rows[0].units[0].sourceUrl ==
-                      "https://example.org/chariot",
-              "drawer: DLC projection preserves leader and citations");
+                      "https://example.org/chariot" &&
+                  rows[0].sources.size() == 1 &&
+                  rows[0].sources[0].title == "博物館藏品",
+              "drawer: DLC projection preserves pack and unit citations");
         Check(std::string(Potato::Game::OverworldTabTitle(
                   Potato::Game::OverworldTab::AncientEgyptDlc)) ==
                   "古埃及 DLC",

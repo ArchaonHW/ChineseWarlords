@@ -917,6 +917,12 @@ int main() {
                                                 unit.sourceTitle.c_str(),
                                                 unit.sourceUrl.c_str());
                         }
+                        ImGui::Separator();
+                        ImGui::TextDisabled("文明與內容參考資料");
+                        for (const auto& source : pack.sources) {
+                            ImGui::BulletText("%s", source.title.c_str());
+                            ImGui::TextDisabled("%s", source.url.c_str());
+                        }
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();

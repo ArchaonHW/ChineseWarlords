@@ -208,6 +208,9 @@ std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library) {
         row.leader = pack.civilization.leader;
         row.leaderReign = pack.civilization.leaderReign;
         row.summary = pack.civilization.summary;
+        for (const Campaign::DlcSource& source : pack.sources) {
+            row.sources.push_back({source.title, source.url});
+        }
         for (const Campaign::DlcUnitCard& unit : pack.units) {
             const Campaign::DlcSource* source =
                 pack.FindSource(unit.sourceId);
