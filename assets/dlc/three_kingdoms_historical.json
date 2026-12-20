@@ -1,0 +1,51 @@
+{
+  "schema": "potato.dlc/1",
+  "id": "three_kingdoms_historical",
+  "title": "三國志：漢末鼎立",
+  "version": "0.1.0",
+  "release_stage": "prototype",
+  "enabled": true,
+  "civilization": {
+    "id": "wei_shu_wu",
+    "name": "曹魏、蜀漢、孫吳",
+    "era": "東漢末年至三國時期",
+    "leader": "曹操、劉備、孫權",
+    "leader_reign": "主要歷史跨度約公元190年至280年",
+    "summary": "本內容包以陳壽《三國志》及具出處的歷史研究為主，介紹曹魏、蜀漢、孫吳的政權格局與代表性軍事內容。它是歷史題材資料包，與四大名著中的《三國演義》小說條目分開；小說化橋段不會直接列作史實。三國時期起訖依採用的歷史口徑標示，詳情見來源。"
+  },
+  "units": [
+    {
+      "id": "wei_garrison_farmers",
+      "name": "魏地屯田兵",
+      "role": "屯田與戍守",
+      "description": "反映曹操勢力發展下的屯田與軍事農墾制度，內容卡不代表單一固定編制。",
+      "source_id": "berkshire_three_kingdoms"
+    },
+    {
+      "id": "shu_northern_expedition",
+      "name": "蜀漢北伐軍",
+      "role": "遠征軍",
+      "description": "以蜀漢政權多次北向用兵為題材的歷史內容卡，不加入小說橋段。",
+      "source_id": "berkshire_three_kingdoms"
+    },
+    {
+      "id": "wu_river_fleet",
+      "name": "東吳江防舟師",
+      "role": "水上力量",
+      "description": "以東吳據長江流域並發展航運與造船的歷史背景為題材。",
+      "source_id": "berkshire_three_kingdoms"
+    }
+  ],
+  "sources": [
+    {
+      "id": "sanguozhi_primary_text",
+      "title": "陳壽《三國志》數位底本（中國哲學書電子化計劃）",
+      "url": "https://ctext.org/sanguozhi"
+    },
+    {
+      "id": "berkshire_three_kingdoms",
+      "title": "Berkshire Encyclopedia of China：Three Kingdoms Period (220–280 CE)",
+      "url": "https://www.berkshirepublishing.com/ecph-china/2018/01/13/three-kingdoms-period-220-280-ce/"
+    }
+  ]
+}

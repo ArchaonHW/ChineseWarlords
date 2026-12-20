@@ -28,7 +28,8 @@ int main() {
     const auto loaded = DlcLibrary::Load(POTATO_DLC_DIR, library);
     Check(loaded.ok && loaded.rejected.empty(),
           "load the versioned civilization DLC catalog");
-    Check(library.Size() == 1, "register the Ancient Egypt pack");
+    Check(library.Size() == 2,
+          "register the Ancient Egypt and historical Three Kingdoms packs");
 
     const auto* egypt = library.Find("ancient_egypt");
     Check(egypt && egypt->enabled && egypt->title == "尼羅王朝：古埃及文明",
@@ -52,6 +53,28 @@ int main() {
     Check(referencesValid, "every DLC unit card has a source reference");
     Check(hasChariot, "include a source-backed chariot unit card");
 
+    const auto* threeKingdoms =
+        library.Find("three_kingdoms_historical");
+    Check(threeKingdoms && threeKingdoms->title == "三國志：漢末鼎立",
+          "register historical Three Kingdoms as its own DLC");
+    Check(threeKingdoms &&
+              threeKingdoms->civilization.name.find("曹魏") !=
+                  std::string::npos &&
+              threeKingdoms->civilization.name.find("蜀漢") !=
+                  std::string::npos &&
+              threeKingdoms->civilization.name.find("孫吳") !=
+                  std::string::npos,
+          "represent Wei, Shu Han and Wu as the historical regimes");
+    Check(threeKingdoms &&
+              threeKingdoms->civilization.summary.find("三國演義") !=
+                  std::string::npos &&
+              threeKingdoms->civilization.summary.find("不會直接列作史實") !=
+                  std::string::npos,
+          "keep historical records distinct from the Romance novel");
+    Check(threeKingdoms && threeKingdoms->units.size() >= 3 &&
+              threeKingdoms->FindSource("sanguozhi_primary_text") != nullptr,
+          "include source-backed historical content cards");
+
     const auto unique = std::chrono::steady_clock::now()
                             .time_since_epoch().count();
     const auto badDir = std::filesystem::temp_directory_path() /
@@ -66,7 +89,9 @@ int main() {
         const auto rejected = DlcLibrary::Load(badDir, library);
         Check(!rejected.ok && !rejected.rejected.empty(),
               "reject an unsupported DLC schema");
-        Check(library.Size() == 1 && library.Find("ancient_egypt") != nullptr,
+        Check(library.Size() == 2 &&
+                  library.Find("ancient_egypt") != nullptr &&
+                  library.Find("three_kingdoms_historical") != nullptr,
               "unsupported DLC schema leaves the loaded catalog unchanged");
         std::filesystem::remove_all(badDir, ec);
     }
