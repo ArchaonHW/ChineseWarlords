@@ -18,6 +18,7 @@ class BencaoLibrary;
 class CampaignState;
 class EncounterLibrary;
 class FourClassicsLibrary;
+class DlcLibrary;
 class IntelLedger;
 class Ledger;
 class ShanhaiLibrary;
@@ -79,9 +80,10 @@ enum class OverworldTab : std::uint8_t {
     Codex,         // 本草綱目 — unlocked/pending pages
     Shanhai,       // 山海經 — source-cited classic entries
     FourClassics,  // 四大名著 — source-cited novel entries
+    AncientEgyptDlc, // 古埃及 DLC — source-backed civilization pack
     Auction,       // 拍賣   — recruit contract proxy auction
 };
-constexpr std::size_t kOverworldTabCount = 9;
+constexpr std::size_t kOverworldTabCount = 10;
 // CJK section title ("行軍令", …) — presentation vocabulary.
 const char* OverworldTabTitle(OverworldTab t);
 
@@ -173,6 +175,26 @@ struct FourClassicsRow {
 };
 std::vector<FourClassicsRow> FourClassicsRows(
     const Campaign::FourClassicsLibrary& library);
+
+struct DlcUnitRow {
+    std::string name;
+    std::string role;
+    std::string description;
+    std::string sourceTitle;
+    std::string sourceUrl;
+};
+struct DlcRow {
+    std::string id;
+    std::string title;
+    std::string version;
+    std::string civilization;
+    std::string era;
+    std::string leader;
+    std::string leaderReign;
+    std::string summary;
+    std::vector<DlcUnitRow> units;
+};
+std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library);
 
 // --- two-step march --------------------------------------------
 //

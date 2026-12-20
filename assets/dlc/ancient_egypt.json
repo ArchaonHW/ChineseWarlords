@@ -1,0 +1,56 @@
+{
+  "schema": "potato.dlc/1",
+  "id": "ancient_egypt",
+  "title": "尼羅王朝：古埃及文明",
+  "version": "0.1.0",
+  "release_stage": "prototype",
+  "enabled": true,
+  "civilization": {
+    "id": "new_kingdom_egypt",
+    "name": "新王國古埃及",
+    "era": "新王國時期，第十九王朝",
+    "leader": "拉美西斯二世",
+    "leader_reign": "約公元前1279年至前1213年",
+    "summary": "以拉美西斯二世時代為主題的文明內容原型。卡迭石戰役約發生於公元前1274年，埃及與赫梯的記述各有立場，本內容不把戰果寫成毫無爭議的單方勝利。"
+  },
+  "units": [
+    {
+      "id": "infantry",
+      "name": "新王國步兵",
+      "role": "步兵",
+      "description": "以盾、矛與近戰武器為核心的步兵內容卡。",
+      "source_id": "met_chariot"
+    },
+    {
+      "id": "archery",
+      "name": "埃及弓手",
+      "role": "遠程兵種",
+      "description": "以複合弓與箭矢為題材的遠程兵種內容卡。",
+      "source_id": "met_chariot"
+    },
+    {
+      "id": "chariotry",
+      "name": "戰車弓手",
+      "role": "戰車兵",
+      "description": "以戰車機動與弓術結合為題材的精銳兵種內容卡。",
+      "source_id": "met_chariot"
+    }
+  ],
+  "sources": [
+    {
+      "id": "met_chariot",
+      "title": "The Metropolitan Museum of Art：Model of a Chariot from the Tomb of Yuya and Tjuyu",
+      "url": "https://www.metmuseum.org/art/collection/search/571749"
+    },
+    {
+      "id": "met_ramesses",
+      "title": "The Metropolitan Museum of Art：Jubilee Relief of Ramesses II",
+      "url": "https://www.metmuseum.org/art/collection/search/548209?od=on"
+    },
+    {
+      "id": "smarthistory_kadesh",
+      "title": "Smarthistory：The Hittites, an introduction",
+      "url": "https://smarthistory.org/hittites-introduction/"
+    }
+  ]
+}

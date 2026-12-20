@@ -38,6 +38,7 @@
 #include "Campaign/Narrative/BattleReport.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Narrative/Shanhai.h"
@@ -133,6 +134,13 @@ int main() {
     Campaign::BencaoLibrary bencaoLib;
     Campaign::ShanhaiLibrary shanhaiLib;
     Campaign::FourClassicsLibrary fourClassicsLib;
+    Campaign::DlcLibrary dlcLibrary;
+    const auto dlcLoad = Campaign::DlcLibrary::Load("assets/dlc", dlcLibrary);
+    if (!dlcLoad.ok) {
+        std::fprintf(stderr, "DLC library failed: %s\n",
+                     dlcLoad.reason.c_str());
+        return 1;
+    }
     const auto shanhaiLoad =
         Campaign::ShanhaiLibrary::Load("assets/shanhaijing",
                                        shanhaiLib);
@@ -880,6 +888,35 @@ int main() {
                                            entry.excerpt.c_str());
                         ImGui::TextDisabled("出處：%s",
                                             entry.source.c_str());
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("古埃及 DLC")) {
+                    ImGui::BeginChild("##ancient-egypt-dlc",
+                                      ImVec2(0, 0), false);
+                    ImGui::TextWrapped(
+                        "文明內容原型。以下兵種為資料展示，尚未接入戰鬥、招募或戰役規則。"
+                    );
+                    ImGui::Separator();
+                    for (const auto& pack : Game::DlcRows(dlcLibrary)) {
+                        ImGui::BulletText("%s · v%s", pack.title.c_str(),
+                                          pack.version.c_str());
+                        ImGui::Text("%s · %s", pack.era.c_str(),
+                                    pack.civilization.c_str());
+                        ImGui::Text("領袖：%s（在位%s）",
+                                    pack.leader.c_str(),
+                                    pack.leaderReign.c_str());
+                        ImGui::TextWrapped("%s", pack.summary.c_str());
+                        for (const auto& unit : pack.units) {
+                            ImGui::BulletText("%s · %s", unit.name.c_str(),
+                                              unit.role.c_str());
+                            ImGui::TextWrapped("%s",
+                                               unit.description.c_str());
+                            ImGui::TextDisabled("參考：%s · %s",
+                                                unit.sourceTitle.c_str(),
+                                                unit.sourceUrl.c_str());
+                        }
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
