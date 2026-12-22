@@ -85,10 +85,36 @@ const char* ParseUnit(const Gameplay::JsonValue& doc, DlcUnitCard& out) {
     return nullptr;
 }
 
+const char* ParseFaction(const Gameplay::JsonValue& doc,
+                         DlcFactionCard& out) {
+    static const std::set<std::string> keys = {
+        "id", "name", "capital", "leader", "period",
+        "description", "source_id"};
+    if (!doc.IsObject() || !HasOnlyKeys(doc, keys)) {
+        return "faction is not an object or contains unknown fields";
+    }
+    const std::string* id = doc.FindString("id");
+    const std::string* name = doc.FindString("name");
+    const std::string* capital = doc.FindString("capital");
+    const std::string* leader = doc.FindString("leader");
+    const std::string* period = doc.FindString("period");
+    const std::string* description = doc.FindString("description");
+    const std::string* source = doc.FindString("source_id");
+    if (!id || !name || !capital || !leader || !period || !description ||
+        !source || !InBounds(*id, 64) || !InBounds(*name, 128) ||
+        !InBounds(*capital, 128) || !InBounds(*leader, 128) ||
+        !InBounds(*period, 128) || !InBounds(*description, 1024) ||
+        !InBounds(*source, 64)) {
+        return "faction fields are missing or out of range";
+    }
+    out = {*id, *name, *capital, *leader, *period, *description, *source};
+    return nullptr;
+}
+
 const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
     static const std::set<std::string> keys = {
         "schema", "id", "title", "version", "release_stage",
-        "enabled", "civilization", "units", "sources"};
+        "enabled", "civilization", "factions", "units", "sources"};
     if (!doc.IsObject() || !HasOnlyKeys(doc, keys)) {
         return "pack root is not an object or contains unknown fields";
     }
@@ -97,12 +123,16 @@ const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
     const std::string* version = doc.FindString("version");
     const std::string* stage = doc.FindString("release_stage");
     const auto& civilization = doc["civilization"];
+    const auto& factions = doc["factions"];
     const auto& units = doc["units"];
     const auto& sources = doc["sources"];
     if (!id || !title || !version || !stage ||
         !InBounds(*id, 64) || !InBounds(*title, 128) ||
         !InBounds(*version, 32) || *stage != "prototype" ||
         !doc["enabled"].IsBool() || !civilization.IsObject() ||
+        (!factions.IsNull() &&
+         (!factions.IsArray() || factions.Size() == 0 ||
+          factions.Size() > 16)) ||
         !units.IsArray() || units.Size() == 0 || units.Size() > 64 ||
         !sources.IsArray() || sources.Size() == 0 || sources.Size() > 32) {
         return "pack fields are missing, mistyped, or out of range";
@@ -127,6 +157,22 @@ const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
             return "duplicate source id";
         }
         pack.sources.push_back(std::move(source));
+    }
+    std::set<std::string> factionIds;
+    if (factions.IsArray()) {
+        for (const auto& factionValue : factions.Items()) {
+            DlcFactionCard faction;
+            if (const char* why = ParseFaction(factionValue, faction)) {
+                return why;
+            }
+            if (!factionIds.insert(faction.id).second) {
+                return "duplicate faction id";
+            }
+            if (sourceIds.count(faction.sourceId) == 0) {
+                return "faction references unknown source";
+            }
+            pack.factions.push_back(std::move(faction));
+        }
     }
     std::set<std::string> unitIds;
     for (const auto& unitValue : units.Items()) {

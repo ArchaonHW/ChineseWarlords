@@ -702,7 +702,11 @@ int main() {
                   "\"name\":\"新王國古埃及\",\"era\":\"第十九王朝\","
                   "\"leader\":\"拉美西斯二世\","
                   "\"leader_reign\":\"約前1279至前1213年\","
-                  "\"summary\":\"文明原型\"},\"units\":[{"
+                  "\"summary\":\"文明原型\"},\"factions\":[{"
+                  "\"id\":\"upper_egypt\",\"name\":\"上埃及\","
+                  "\"capital\":\"底比斯\",\"leader\":\"拉美西斯二世\","
+                  "\"period\":\"第十九王朝\",\"description\":\"測試政權卡\","
+                  "\"source_id\":\"museum\"}],\"units\":[{"
                   "\"id\":\"chariotry\",\"name\":\"戰車弓手\","
                   "\"role\":\"戰車兵\",\"description\":\"機動兵種\","
                   "\"source_id\":\"museum\"}],\"sources\":[{"
@@ -718,9 +722,13 @@ int main() {
                   rows[0].units.size() == 1 &&
                   rows[0].units[0].sourceUrl ==
                       "https://example.org/chariot" &&
+                  rows[0].factions.size() == 1 &&
+                  rows[0].factions[0].name == "上埃及" &&
+                  rows[0].factions[0].sourceUrl ==
+                      "https://example.org/chariot" &&
                   rows[0].sources.size() == 1 &&
                   rows[0].sources[0].title == "博物館藏品",
-              "drawer: DLC projection preserves pack and unit citations");
+              "drawer: DLC projection preserves sourced faction cards");
         Check(std::string(Potato::Game::OverworldTabTitle(
                   Potato::Game::OverworldTab::AncientEgyptDlc)) ==
                   "古埃及 DLC",

@@ -13,6 +13,35 @@
     "leader_reign": "主要歷史跨度約公元190年至280年",
     "summary": "本內容包以陳壽《三國志》及具出處的歷史研究為主，介紹曹魏、蜀漢、孫吳的政權格局與代表性軍事內容。它是歷史題材資料包，與四大名著中的《三國演義》小說條目分開；小說化橋段不會直接列作史實。三國時期起訖依採用的歷史口徑標示，詳情見來源。"
   },
+  "factions": [
+    {
+      "id": "cao_wei",
+      "name": "曹魏",
+      "capital": "洛陽",
+      "leader": "曹丕",
+      "period": "公元220年至265年",
+      "description": "曹丕於220年受禪建立魏，魏政權於265年讓位於晉。",
+      "source_id": "berkshire_three_kingdoms"
+    },
+    {
+      "id": "shu_han",
+      "name": "蜀漢",
+      "capital": "成都",
+      "leader": "劉備",
+      "period": "公元221年至263年",
+      "description": "劉備於221年在成都稱帝，蜀漢於263年為魏所滅。",
+      "source_id": "berkshire_three_kingdoms"
+    },
+    {
+      "id": "eastern_wu",
+      "name": "孫吳",
+      "capital": "武昌，後遷建業",
+      "leader": "孫權",
+      "period": "公元222年至280年",
+      "description": "吳的正式立國節點和政權起始年有不同口徑，常見年代列為222年至280年。",
+      "source_id": "berkshire_three_kingdoms"
+    }
+  ],
   "units": [
     {
       "id": "wei_garrison_farmers",

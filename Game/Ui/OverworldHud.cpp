@@ -218,6 +218,15 @@ std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library) {
                                  source ? source->title : std::string{},
                                  source ? source->url : std::string{}});
         }
+        for (const Campaign::DlcFactionCard& faction : pack.factions) {
+            const Campaign::DlcSource* source =
+                pack.FindSource(faction.sourceId);
+            row.factions.push_back(
+                {faction.name, faction.capital, faction.leader,
+                 faction.period, faction.description,
+                 source ? source->title : std::string{},
+                 source ? source->url : std::string{}});
+        }
         rows.push_back(std::move(row));
     }
     return rows;

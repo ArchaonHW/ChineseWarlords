@@ -71,6 +71,20 @@ int main() {
               threeKingdoms->civilization.summary.find("不會直接列作史實") !=
                   std::string::npos,
           "keep historical records distinct from the Romance novel");
+    Check(threeKingdoms && threeKingdoms->factions.size() == 3 &&
+              threeKingdoms->factions[0].name == "曹魏" &&
+              threeKingdoms->factions[1].name == "蜀漢" &&
+              threeKingdoms->factions[2].name == "孫吳",
+          "model the three historical regimes as separate factions");
+    bool factionsHaveSources = threeKingdoms != nullptr;
+    if (threeKingdoms) {
+        for (const auto& faction : threeKingdoms->factions) {
+            factionsHaveSources = factionsHaveSources &&
+                threeKingdoms->FindSource(faction.sourceId) != nullptr;
+        }
+    }
+    Check(factionsHaveSources,
+          "each historical faction resolves to its source");
     Check(threeKingdoms && threeKingdoms->units.size() >= 3 &&
               threeKingdoms->FindSource("sanguozhi_primary_text") != nullptr,
           "include source-backed historical content cards");
@@ -93,6 +107,26 @@ int main() {
                   library.Find("ancient_egypt") != nullptr &&
                   library.Find("three_kingdoms_historical") != nullptr,
               "unsupported DLC schema leaves the loaded catalog unchanged");
+        std::ofstream badFactionFile(badDir / "bad.json",
+                                     std::ios::binary | std::ios::trunc);
+        badFactionFile << R"json({"schema":"potato.dlc/1","id":"bad_faction_pack",
+          "title":"bad","version":"0.1.0","release_stage":"prototype",
+          "enabled":true,"civilization":{"id":"bad","name":"bad",
+          "era":"bad","leader":"bad","leader_reign":"bad",
+          "summary":"bad"},"factions":[{"id":"bad","name":"bad",
+          "capital":"bad","leader":"bad","period":"bad",
+          "description":"bad","source_id":"missing"}],"units":[{
+          "id":"unit","name":"unit","role":"role",
+          "description":"description","source_id":"source"}],
+          "sources":[{"id":"source","title":"source",
+          "url":"https://example.org/source"}]})json";
+        badFactionFile.close();
+        const auto badFaction = DlcLibrary::Load(badDir, library);
+        Check(!badFaction.ok && !badFaction.rejected.empty(),
+              "reject a faction card with an unknown source reference");
+        Check(library.Size() == 2 &&
+                  library.Find("three_kingdoms_historical") != nullptr,
+              "invalid faction cards leave the active catalog unchanged");
         std::filesystem::remove_all(badDir, ec);
     }
 

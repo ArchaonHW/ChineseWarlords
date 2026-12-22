@@ -22,6 +22,16 @@ struct DlcUnitCard {
     std::string sourceId;
 };
 
+struct DlcFactionCard {
+    std::string id;
+    std::string name;
+    std::string capital;
+    std::string leader;
+    std::string period;
+    std::string description;
+    std::string sourceId;
+};
+
 struct DlcCivilization {
     std::string id;
     std::string name;
@@ -38,6 +48,7 @@ struct DlcPack {
     std::string releaseStage;
     bool enabled = false;
     DlcCivilization civilization;
+    std::vector<DlcFactionCard> factions;
     std::vector<DlcUnitCard> units;
     std::vector<DlcSource> sources;
 

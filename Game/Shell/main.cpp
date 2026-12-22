@@ -908,6 +908,23 @@ int main() {
                                     pack.leader.c_str(),
                                     pack.leaderReign.c_str());
                         ImGui::TextWrapped("%s", pack.summary.c_str());
+                        if (!pack.factions.empty()) {
+                            ImGui::Separator();
+                            ImGui::Text("歷史政權（依史料整理）");
+                            for (const auto& faction : pack.factions) {
+                                ImGui::BulletText("%s · %s",
+                                                  faction.name.c_str(),
+                                                  faction.period.c_str());
+                                ImGui::Text("都城：%s · 代表人物：%s",
+                                            faction.capital.c_str(),
+                                            faction.leader.c_str());
+                                ImGui::TextWrapped("%s",
+                                                   faction.description.c_str());
+                                ImGui::TextDisabled("出處：%s · %s",
+                                                    faction.sourceTitle.c_str(),
+                                                    faction.sourceUrl.c_str());
+                            }
+                        }
                         for (const auto& unit : pack.units) {
                             ImGui::BulletText("%s · %s", unit.name.c_str(),
                                               unit.role.c_str());
