@@ -892,11 +892,11 @@ int main() {
                     ImGui::EndChild();
                     ImGui::EndTabItem();
                 }
-                if (ImGui::BeginTabItem("古埃及 DLC")) {
-                    ImGui::BeginChild("##ancient-egypt-dlc",
+                if (ImGui::BeginTabItem("DLC 內容")) {
+                    ImGui::BeginChild("##dlc-content",
                                       ImVec2(0, 0), false);
                     ImGui::TextWrapped(
-                        "文明內容原型。以下兵種為資料展示，尚未接入戰鬥、招募或戰役規則。"
+                        "歷史內容原型。人物、政權與兵種卡僅供資料展示，尚未接入戰鬥、招募或戰役規則。"
                     );
                     ImGui::Separator();
                     for (const auto& pack : Game::DlcRows(dlcLibrary)) {
@@ -908,6 +908,22 @@ int main() {
                                     pack.leader.c_str(),
                                     pack.leaderReign.c_str());
                         ImGui::TextWrapped("%s", pack.summary.c_str());
+                        if (!pack.figures.empty()) {
+                            ImGui::Separator();
+                            ImGui::Text("歷史人物");
+                            for (const auto& figure : pack.figures) {
+                                ImGui::BulletText("%s · %s",
+                                                  figure.name.c_str(),
+                                                  figure.office.c_str());
+                                ImGui::Text("任期／相關時段：%s",
+                                            figure.period.c_str());
+                                ImGui::TextWrapped("%s",
+                                                   figure.summary.c_str());
+                                ImGui::TextDisabled("出處：%s · %s",
+                                                    figure.sourceTitle.c_str(),
+                                                    figure.sourceUrl.c_str());
+                            }
+                        }
                         if (!pack.factions.empty()) {
                             ImGui::Separator();
                             ImGui::Text("歷史政權（依史料整理）");

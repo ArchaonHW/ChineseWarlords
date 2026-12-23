@@ -28,8 +28,8 @@ int main() {
     const auto loaded = DlcLibrary::Load(POTATO_DLC_DIR, library);
     Check(loaded.ok && loaded.rejected.empty(),
           "load the versioned civilization DLC catalog");
-    Check(library.Size() == 2,
-          "register the Ancient Egypt and historical Three Kingdoms packs");
+    Check(library.Size() == 3,
+          "register the civilization, history and presidential content packs");
 
     const auto* egypt = library.Find("ancient_egypt");
     Check(egypt && egypt->enabled && egypt->title == "尼羅王朝：古埃及文明",
@@ -89,6 +89,29 @@ int main() {
               threeKingdoms->FindSource("sanguozhi_primary_text") != nullptr,
           "include source-backed historical content cards");
 
+    const auto* presidents = library.Find("republic_presidents_early");
+    Check(presidents && presidents->title == "民國大總統組合包" &&
+              presidents->units.empty(),
+          "register the presidential pack without inventing combat units");
+    Check(presidents && presidents->figures.size() == 3 &&
+              presidents->figures[0].name == "孫中山" &&
+              presidents->figures[0].office.find("臨時大總統") !=
+                  std::string::npos &&
+              presidents->figures[1].name == "袁世凱" &&
+              presidents->figures[2].name == "黎元洪" &&
+              presidents->figures[2].period.find("1922年至1923年") !=
+                  std::string::npos,
+          "distinguish presidents, offices and nonconsecutive terms");
+    bool figuresHaveSources = presidents != nullptr;
+    if (presidents) {
+        for (const auto& figure : presidents->figures) {
+            figuresHaveSources = figuresHaveSources &&
+                presidents->FindSource(figure.sourceId) != nullptr;
+        }
+    }
+    Check(figuresHaveSources,
+          "each presidential figure resolves to a historical source");
+
     const auto unique = std::chrono::steady_clock::now()
                             .time_since_epoch().count();
     const auto badDir = std::filesystem::temp_directory_path() /
@@ -103,9 +126,10 @@ int main() {
         const auto rejected = DlcLibrary::Load(badDir, library);
         Check(!rejected.ok && !rejected.rejected.empty(),
               "reject an unsupported DLC schema");
-        Check(library.Size() == 2 &&
+        Check(library.Size() == 3 &&
                   library.Find("ancient_egypt") != nullptr &&
-                  library.Find("three_kingdoms_historical") != nullptr,
+                  library.Find("three_kingdoms_historical") != nullptr &&
+                  library.Find("republic_presidents_early") != nullptr,
               "unsupported DLC schema leaves the loaded catalog unchanged");
         std::ofstream badFactionFile(badDir / "bad.json",
                                      std::ios::binary | std::ios::trunc);
@@ -124,7 +148,7 @@ int main() {
         const auto badFaction = DlcLibrary::Load(badDir, library);
         Check(!badFaction.ok && !badFaction.rejected.empty(),
               "reject a faction card with an unknown source reference");
-        Check(library.Size() == 2 &&
+        Check(library.Size() == 3 &&
                   library.Find("three_kingdoms_historical") != nullptr,
               "invalid faction cards leave the active catalog unchanged");
         std::filesystem::remove_all(badDir, ec);

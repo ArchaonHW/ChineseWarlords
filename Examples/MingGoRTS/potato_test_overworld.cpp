@@ -702,7 +702,11 @@ int main() {
                   "\"name\":\"新王國古埃及\",\"era\":\"第十九王朝\","
                   "\"leader\":\"拉美西斯二世\","
                   "\"leader_reign\":\"約前1279至前1213年\","
-                  "\"summary\":\"文明原型\"},\"factions\":[{"
+                  "\"summary\":\"文明原型\"},\"figures\":[{"
+                  "\"id\":\"test_figure\",\"name\":\"測試人物\","
+                  "\"office\":\"測試職位\",\"period\":\"測試年代\","
+                  "\"summary\":\"人物測試\",\"source_id\":\"museum\"}],"
+                  "\"factions\":[{"
                   "\"id\":\"upper_egypt\",\"name\":\"上埃及\","
                   "\"capital\":\"底比斯\",\"leader\":\"拉美西斯二世\","
                   "\"period\":\"第十九王朝\",\"description\":\"測試政權卡\","
@@ -722,17 +726,21 @@ int main() {
                   rows[0].units.size() == 1 &&
                   rows[0].units[0].sourceUrl ==
                       "https://example.org/chariot" &&
+                  rows[0].figures.size() == 1 &&
+                  rows[0].figures[0].name == "測試人物" &&
+                  rows[0].figures[0].sourceUrl ==
+                      "https://example.org/chariot" &&
                   rows[0].factions.size() == 1 &&
                   rows[0].factions[0].name == "上埃及" &&
                   rows[0].factions[0].sourceUrl ==
                       "https://example.org/chariot" &&
                   rows[0].sources.size() == 1 &&
                   rows[0].sources[0].title == "博物館藏品",
-              "drawer: DLC projection preserves sourced faction cards");
+              "drawer: DLC projection preserves sourced figure and faction cards");
         Check(std::string(Potato::Game::OverworldTabTitle(
-                  Potato::Game::OverworldTab::AncientEgyptDlc)) ==
-                  "古埃及 DLC",
-              "drawer: Ancient Egypt DLC tab is titled");
+                  Potato::Game::OverworldTab::DlcCatalog)) ==
+                  "DLC 內容",
+              "drawer: shared DLC catalog tab is titled");
     }
 
     // ---------- 13.5: creation screen view-model ----------

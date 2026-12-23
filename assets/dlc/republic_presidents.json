@@ -1,0 +1,60 @@
+{
+  "schema": "potato.dlc/1",
+  "id": "republic_presidents_early",
+  "title": "民國大總統組合包",
+  "version": "0.1.0",
+  "release_stage": "prototype",
+  "enabled": true,
+  "civilization": {
+    "id": "early_republic_of_china",
+    "name": "中華民國初期政體",
+    "era": "南京臨時政府與北洋政府初期",
+    "leader": "孫中山、袁世凱、黎元洪",
+    "leader_reign": "所選人物任期跨度為1912年至1923年",
+    "summary": "以史料介紹民國初期三位大總統及其不同職位與任期。孫中山任南京臨時政府臨時大總統；袁世凱先任臨時大總統，後經國會選為正式大總統；黎元洪兩度任大總統。此包是歷史人物資料，不代表完整總統名錄，也不把職位或政權爭議簡化成單一敘事。"
+  },
+  "figures": [
+    {
+      "id": "sun_yat_sen_provisional_president",
+      "name": "孫中山",
+      "office": "南京臨時政府臨時大總統",
+      "period": "1912年1月1日至3月10日",
+      "summary": "1912年1月1日在南京就任臨時大總統；其辭職於袁世凱在北京就職時生效。",
+      "source_id": "academy_sun_yat_sen"
+    },
+    {
+      "id": "yuan_shikai_president",
+      "name": "袁世凱",
+      "office": "臨時大總統、正式大總統",
+      "period": "1912年至1916年",
+      "summary": "1912年3月在北京就任臨時大總統，1913年10月由國會正式選為大總統；其後稱帝未成，1916年去世。",
+      "source_id": "frus_1913_transition"
+    },
+    {
+      "id": "li_yuanhong_president",
+      "name": "黎元洪",
+      "office": "大總統（兩度就任）",
+      "period": "1916年至1917年、1922年至1923年",
+      "summary": "袁世凱去世後接任大總統，並於1922年至1923年再次任職；兩段任期分開標示。",
+      "source_id": "sun_yat_sen_museum_li"
+    }
+  ],
+  "units": [],
+  "sources": [
+    {
+      "id": "frus_1913_transition",
+      "title": "美國國務院歷史文獻：Foreign Relations of the United States, 1913, document 89",
+      "url": "https://history.state.gov/historicaldocuments/frus1913/d89"
+    },
+    {
+      "id": "academy_sun_yat_sen",
+      "title": "香港中國文化研究院：中華民國成立與孫中山出任臨時大總統",
+      "url": "https://mainuat.chiculture.org.hk/en/photo-story/2158"
+    },
+    {
+      "id": "sun_yat_sen_museum_li",
+      "title": "香港孫中山紀念館：黎元洪史料展覽節錄",
+      "url": "https://hk.drsunyatsen.museum/documents/3.-Exhibition/3.-Past-Exhibitions/past-exhib-16a/36-Pages-from-SYSM-Interesting-Tidbit-Section03-8.pdf#page=4"
+    }
+  ]
+}

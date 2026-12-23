@@ -111,10 +111,34 @@ const char* ParseFaction(const Gameplay::JsonValue& doc,
     return nullptr;
 }
 
+const char* ParseFigure(const Gameplay::JsonValue& doc,
+                        DlcFigureCard& out) {
+    static const std::set<std::string> keys = {
+        "id", "name", "office", "period", "summary", "source_id"};
+    if (!doc.IsObject() || !HasOnlyKeys(doc, keys)) {
+        return "figure is not an object or contains unknown fields";
+    }
+    const std::string* id = doc.FindString("id");
+    const std::string* name = doc.FindString("name");
+    const std::string* office = doc.FindString("office");
+    const std::string* period = doc.FindString("period");
+    const std::string* summary = doc.FindString("summary");
+    const std::string* source = doc.FindString("source_id");
+    if (!id || !name || !office || !period || !summary || !source ||
+        !InBounds(*id, 64) || !InBounds(*name, 128) ||
+        !InBounds(*office, 128) || !InBounds(*period, 128) ||
+        !InBounds(*summary, 1024) || !InBounds(*source, 64)) {
+        return "figure fields are missing or out of range";
+    }
+    out = {*id, *name, *office, *period, *summary, *source};
+    return nullptr;
+}
+
 const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
     static const std::set<std::string> keys = {
         "schema", "id", "title", "version", "release_stage",
-        "enabled", "civilization", "factions", "units", "sources"};
+        "enabled", "civilization", "factions", "figures", "units",
+        "sources"};
     if (!doc.IsObject() || !HasOnlyKeys(doc, keys)) {
         return "pack root is not an object or contains unknown fields";
     }
@@ -124,6 +148,7 @@ const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
     const std::string* stage = doc.FindString("release_stage");
     const auto& civilization = doc["civilization"];
     const auto& factions = doc["factions"];
+    const auto& figures = doc["figures"];
     const auto& units = doc["units"];
     const auto& sources = doc["sources"];
     if (!id || !title || !version || !stage ||
@@ -133,7 +158,10 @@ const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
         (!factions.IsNull() &&
          (!factions.IsArray() || factions.Size() == 0 ||
           factions.Size() > 16)) ||
-        !units.IsArray() || units.Size() == 0 || units.Size() > 64 ||
+        (!figures.IsNull() &&
+         (!figures.IsArray() || figures.Size() == 0 ||
+          figures.Size() > 64)) ||
+        !units.IsArray() || units.Size() > 64 ||
         !sources.IsArray() || sources.Size() == 0 || sources.Size() > 32) {
         return "pack fields are missing, mistyped, or out of range";
     }
@@ -172,6 +200,22 @@ const char* ValidatePack(const Gameplay::JsonValue& doc, DlcPack& out) {
                 return "faction references unknown source";
             }
             pack.factions.push_back(std::move(faction));
+        }
+    }
+    std::set<std::string> figureIds;
+    if (figures.IsArray()) {
+        for (const auto& figureValue : figures.Items()) {
+            DlcFigureCard figure;
+            if (const char* why = ParseFigure(figureValue, figure)) {
+                return why;
+            }
+            if (!figureIds.insert(figure.id).second) {
+                return "duplicate figure id";
+            }
+            if (sourceIds.count(figure.sourceId) == 0) {
+                return "figure references unknown source";
+            }
+            pack.figures.push_back(std::move(figure));
         }
     }
     std::set<std::string> unitIds;

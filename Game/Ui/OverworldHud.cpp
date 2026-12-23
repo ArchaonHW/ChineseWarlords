@@ -58,7 +58,7 @@ const char* OverworldTabTitle(OverworldTab t) {
         case OverworldTab::Codex:      return "本草綱目";
         case OverworldTab::Shanhai:    return "山海經";
         case OverworldTab::FourClassics: return "四大名著";
-        case OverworldTab::AncientEgyptDlc: return "古埃及 DLC";
+        case OverworldTab::DlcCatalog: return "DLC 內容";
         case OverworldTab::Auction:    return "拍賣";
     }
     return "?";
@@ -224,6 +224,14 @@ std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library) {
             row.factions.push_back(
                 {faction.name, faction.capital, faction.leader,
                  faction.period, faction.description,
+                 source ? source->title : std::string{},
+                 source ? source->url : std::string{}});
+        }
+        for (const Campaign::DlcFigureCard& figure : pack.figures) {
+            const Campaign::DlcSource* source =
+                pack.FindSource(figure.sourceId);
+            row.figures.push_back(
+                {figure.name, figure.office, figure.period, figure.summary,
                  source ? source->title : std::string{},
                  source ? source->url : std::string{}});
         }

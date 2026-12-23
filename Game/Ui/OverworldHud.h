@@ -80,7 +80,7 @@ enum class OverworldTab : std::uint8_t {
     Codex,         // 本草綱目 — unlocked/pending pages
     Shanhai,       // 山海經 — source-cited classic entries
     FourClassics,  // 四大名著 — source-cited novel entries
-    AncientEgyptDlc, // 古埃及 DLC — source-backed civilization pack
+    DlcCatalog,    // DLC 內容 — source-backed optional packs
     Auction,       // 拍賣   — recruit contract proxy auction
 };
 constexpr std::size_t kOverworldTabCount = 10;
@@ -196,6 +196,14 @@ struct DlcFactionRow {
     std::string sourceTitle;
     std::string sourceUrl;
 };
+struct DlcFigureRow {
+    std::string name;
+    std::string office;
+    std::string period;
+    std::string summary;
+    std::string sourceTitle;
+    std::string sourceUrl;
+};
 struct DlcRow {
     std::string id;
     std::string title;
@@ -208,6 +216,7 @@ struct DlcRow {
     std::vector<DlcUnitRow> units;
     std::vector<DlcSourceRow> sources;
     std::vector<DlcFactionRow> factions;
+    std::vector<DlcFigureRow> figures;
 };
 std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library);
 
