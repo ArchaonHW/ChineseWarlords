@@ -5,6 +5,7 @@
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
 #include "Campaign/Narrative/FourClassics.h"
+#include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/State/CampaignState.h"
 #include "Campaign/World/March.h"
@@ -57,6 +58,7 @@ const char* OverworldTabTitle(OverworldTab t) {
         case OverworldTab::Codex:      return "本草綱目";
         case OverworldTab::Shanhai:    return "山海經";
         case OverworldTab::FourClassics: return "四大名著";
+        case OverworldTab::DlcCatalog: return "DLC 內容";
         case OverworldTab::Auction:    return "拍賣";
     }
     return "?";
@@ -189,6 +191,51 @@ std::vector<FourClassicsRow> FourClassicsRows(
     for (const Campaign::FourClassicsEntry& entry : library.Entries()) {
         rows.push_back({entry.id, entry.title, entry.author, entry.summary,
                         entry.excerpt, entry.source});
+    }
+    return rows;
+}
+
+std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library) {
+    std::vector<DlcRow> rows;
+    for (const Campaign::DlcPack& pack : library.Packs()) {
+        if (!pack.enabled) continue;
+        DlcRow row;
+        row.id = pack.id;
+        row.title = pack.title;
+        row.version = pack.version;
+        row.civilization = pack.civilization.name;
+        row.era = pack.civilization.era;
+        row.leader = pack.civilization.leader;
+        row.leaderReign = pack.civilization.leaderReign;
+        row.summary = pack.civilization.summary;
+        for (const Campaign::DlcSource& source : pack.sources) {
+            row.sources.push_back({source.title, source.url});
+        }
+        for (const Campaign::DlcUnitCard& unit : pack.units) {
+            const Campaign::DlcSource* source =
+                pack.FindSource(unit.sourceId);
+            row.units.push_back({unit.name, unit.role, unit.description,
+                                 source ? source->title : std::string{},
+                                 source ? source->url : std::string{}});
+        }
+        for (const Campaign::DlcFactionCard& faction : pack.factions) {
+            const Campaign::DlcSource* source =
+                pack.FindSource(faction.sourceId);
+            row.factions.push_back(
+                {faction.name, faction.capital, faction.leader,
+                 faction.period, faction.description,
+                 source ? source->title : std::string{},
+                 source ? source->url : std::string{}});
+        }
+        for (const Campaign::DlcFigureCard& figure : pack.figures) {
+            const Campaign::DlcSource* source =
+                pack.FindSource(figure.sourceId);
+            row.figures.push_back(
+                {figure.name, figure.office, figure.period, figure.summary,
+                 source ? source->title : std::string{},
+                 source ? source->url : std::string{}});
+        }
+        rows.push_back(std::move(row));
     }
     return rows;
 }

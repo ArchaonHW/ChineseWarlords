@@ -699,6 +699,14 @@ target_compile_definitions(potato_test_four_classics PRIVATE
 target_link_libraries(potato_test_four_classics PotatoCampaign)
 add_test(NAME potato_test_four_classics COMMAND potato_test_four_classics)
 
+# Ancient Egypt civilization DLC content pack schema and shipped catalog.
+add_executable(potato_test_dlc Examples/MingGoRTS/potato_test_dlc.cpp)
+target_include_directories(potato_test_dlc PRIVATE ${CMAKE_SOURCE_DIR})
+target_compile_definitions(potato_test_dlc PRIVATE
+    POTATO_DLC_DIR="${CMAKE_SOURCE_DIR}/assets/dlc")
+target_link_libraries(potato_test_dlc PotatoCampaign)
+add_test(NAME potato_test_dlc COMMAND potato_test_dlc)
+
 # Story 11.1 — mint-claim schema + outbox (potato.mintclaim/1)
 add_executable(potato_test_mintclaim Examples/potato_test_mintclaim.cpp)
 target_include_directories(potato_test_mintclaim PRIVATE ${CMAKE_SOURCE_DIR})

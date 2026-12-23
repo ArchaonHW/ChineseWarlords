@@ -22,6 +22,7 @@
 #include "Campaign/Ledger/Ledger.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Narrative/IntelLedger.h"
@@ -688,6 +689,58 @@ int main() {
         Check(std::string(Potato::Game::OverworldTabTitle(
                   Potato::Game::OverworldTab::FourClassics)) == "四大名著",
               "drawer: four classics tab is titled");
+    }
+
+    // --- Ancient Egypt DLC is visible as sourced catalog content ---
+    {
+        const fs::path dir = TestDir();
+        WriteFile(dir, "egypt.json",
+                  "{\"schema\":\"potato.dlc/1\",\"id\":\"egypt\","
+                  "\"title\":\"尼羅文明\",\"version\":\"0.1.0\","
+                  "\"release_stage\":\"prototype\",\"enabled\":true,"
+                  "\"civilization\":{\"id\":\"egypt\","
+                  "\"name\":\"新王國古埃及\",\"era\":\"第十九王朝\","
+                  "\"leader\":\"拉美西斯二世\","
+                  "\"leader_reign\":\"約前1279至前1213年\","
+                  "\"summary\":\"文明原型\"},\"figures\":[{"
+                  "\"id\":\"test_figure\",\"name\":\"測試人物\","
+                  "\"office\":\"測試職位\",\"period\":\"測試年代\","
+                  "\"summary\":\"人物測試\",\"source_id\":\"museum\"}],"
+                  "\"factions\":[{"
+                  "\"id\":\"upper_egypt\",\"name\":\"上埃及\","
+                  "\"capital\":\"底比斯\",\"leader\":\"拉美西斯二世\","
+                  "\"period\":\"第十九王朝\",\"description\":\"測試政權卡\","
+                  "\"source_id\":\"museum\"}],\"units\":[{"
+                  "\"id\":\"chariotry\",\"name\":\"戰車弓手\","
+                  "\"role\":\"戰車兵\",\"description\":\"機動兵種\","
+                  "\"source_id\":\"museum\"}],\"sources\":[{"
+                  "\"id\":\"museum\",\"title\":\"博物館藏品\","
+                  "\"url\":\"https://example.org/chariot\"}]}");
+        Potato::Campaign::DlcLibrary lib;
+        const auto loaded = Potato::Campaign::DlcLibrary::Load(dir, lib);
+        Check(loaded.ok && lib.Size() == 1,
+              "drawer: DLC catalog loads its versioned pack");
+        fs::remove(dir / "egypt.json");
+        const auto rows = Potato::Game::DlcRows(lib);
+        Check(rows.size() == 1 && rows[0].leader == "拉美西斯二世" &&
+                  rows[0].units.size() == 1 &&
+                  rows[0].units[0].sourceUrl ==
+                      "https://example.org/chariot" &&
+                  rows[0].figures.size() == 1 &&
+                  rows[0].figures[0].name == "測試人物" &&
+                  rows[0].figures[0].sourceUrl ==
+                      "https://example.org/chariot" &&
+                  rows[0].factions.size() == 1 &&
+                  rows[0].factions[0].name == "上埃及" &&
+                  rows[0].factions[0].sourceUrl ==
+                      "https://example.org/chariot" &&
+                  rows[0].sources.size() == 1 &&
+                  rows[0].sources[0].title == "博物館藏品",
+              "drawer: DLC projection preserves sourced figure and faction cards");
+        Check(std::string(Potato::Game::OverworldTabTitle(
+                  Potato::Game::OverworldTab::DlcCatalog)) ==
+                  "DLC 內容",
+              "drawer: shared DLC catalog tab is titled");
     }
 
     // ---------- 13.5: creation screen view-model ----------

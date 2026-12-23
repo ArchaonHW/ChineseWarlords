@@ -38,6 +38,7 @@
 #include "Campaign/Narrative/BattleReport.h"
 #include "Campaign/Narrative/Bencao.h"
 #include "Campaign/Narrative/BencaoCodex.h"
+#include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Narrative/Shanhai.h"
@@ -133,6 +134,13 @@ int main() {
     Campaign::BencaoLibrary bencaoLib;
     Campaign::ShanhaiLibrary shanhaiLib;
     Campaign::FourClassicsLibrary fourClassicsLib;
+    Campaign::DlcLibrary dlcLibrary;
+    const auto dlcLoad = Campaign::DlcLibrary::Load("assets/dlc", dlcLibrary);
+    if (!dlcLoad.ok) {
+        std::fprintf(stderr, "DLC library failed: %s\n",
+                     dlcLoad.reason.c_str());
+        return 1;
+    }
     const auto shanhaiLoad =
         Campaign::ShanhaiLibrary::Load("assets/shanhaijing",
                                        shanhaiLib);
@@ -880,6 +888,74 @@ int main() {
                                            entry.excerpt.c_str());
                         ImGui::TextDisabled("出處：%s",
                                             entry.source.c_str());
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("DLC 內容")) {
+                    ImGui::BeginChild("##dlc-content",
+                                      ImVec2(0, 0), false);
+                    ImGui::TextWrapped(
+                        "歷史內容原型。人物、政權與兵種卡僅供資料展示，尚未接入戰鬥、招募或戰役規則。"
+                    );
+                    ImGui::Separator();
+                    for (const auto& pack : Game::DlcRows(dlcLibrary)) {
+                        ImGui::BulletText("%s · v%s", pack.title.c_str(),
+                                          pack.version.c_str());
+                        ImGui::Text("%s · %s", pack.era.c_str(),
+                                    pack.civilization.c_str());
+                        ImGui::Text("代表人物：%s（相關年代：%s）",
+                                    pack.leader.c_str(),
+                                    pack.leaderReign.c_str());
+                        ImGui::TextWrapped("%s", pack.summary.c_str());
+                        if (!pack.figures.empty()) {
+                            ImGui::Separator();
+                            ImGui::Text("歷史人物");
+                            for (const auto& figure : pack.figures) {
+                                ImGui::BulletText("%s · %s",
+                                                  figure.name.c_str(),
+                                                  figure.office.c_str());
+                                ImGui::Text("任期／相關時段：%s",
+                                            figure.period.c_str());
+                                ImGui::TextWrapped("%s",
+                                                   figure.summary.c_str());
+                                ImGui::TextDisabled("出處：%s · %s",
+                                                    figure.sourceTitle.c_str(),
+                                                    figure.sourceUrl.c_str());
+                            }
+                        }
+                        if (!pack.factions.empty()) {
+                            ImGui::Separator();
+                            ImGui::Text("歷史政權（依史料整理）");
+                            for (const auto& faction : pack.factions) {
+                                ImGui::BulletText("%s · %s",
+                                                  faction.name.c_str(),
+                                                  faction.period.c_str());
+                                ImGui::Text("都城：%s · 代表人物：%s",
+                                            faction.capital.c_str(),
+                                            faction.leader.c_str());
+                                ImGui::TextWrapped("%s",
+                                                   faction.description.c_str());
+                                ImGui::TextDisabled("出處：%s · %s",
+                                                    faction.sourceTitle.c_str(),
+                                                    faction.sourceUrl.c_str());
+                            }
+                        }
+                        for (const auto& unit : pack.units) {
+                            ImGui::BulletText("%s · %s", unit.name.c_str(),
+                                              unit.role.c_str());
+                            ImGui::TextWrapped("%s",
+                                               unit.description.c_str());
+                            ImGui::TextDisabled("參考：%s · %s",
+                                                unit.sourceTitle.c_str(),
+                                                unit.sourceUrl.c_str());
+                        }
+                        ImGui::Separator();
+                        ImGui::TextDisabled("文明與內容參考資料");
+                        for (const auto& source : pack.sources) {
+                            ImGui::BulletText("%s", source.title.c_str());
+                            ImGui::TextDisabled("%s", source.url.c_str());
+                        }
                     }
                     ImGui::EndChild();
                     ImGui::EndTabItem();
