@@ -753,6 +753,16 @@ add_executable(potato_test_narrative Examples/potato_test_narrative.cpp)
 target_include_directories(potato_test_narrative PRIVATE ${CMAKE_SOURCE_DIR})
 target_link_libraries(potato_test_narrative PotatoCampaign)
 add_test(NAME potato_test_narrative COMMAND potato_test_narrative)
+
+# Story archive schema and first Huanghuagang vertical-slice dossier.
+add_executable(potato_test_story_archive
+    Examples/MingGoRTS/potato_test_story_archive.cpp)
+target_include_directories(potato_test_story_archive
+    PRIVATE ${CMAKE_SOURCE_DIR})
+target_compile_definitions(potato_test_story_archive PRIVATE
+    POTATO_STORY_ARCHIVE_DIR="${CMAKE_SOURCE_DIR}/assets/stories")
+target_link_libraries(potato_test_story_archive PotatoCampaign)
+add_test(NAME potato_test_story_archive COMMAND potato_test_story_archive)
 endif() # POTATO_TESTS
 
 # Story 11.4 — chain/outbox exporter: fixture producer for the

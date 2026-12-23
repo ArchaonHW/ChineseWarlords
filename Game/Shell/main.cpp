@@ -42,6 +42,7 @@
 #include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Narrative/Shanhai.h"
+#include "Campaign/Narrative/StoryArchive.h"
 #include "Campaign/Save/SaveSystem.h"
 #include "Campaign/State/CampaignState.h"
 #include "Campaign/World/Encounter.h"
@@ -134,6 +135,7 @@ int main() {
     Campaign::BencaoLibrary bencaoLib;
     Campaign::ShanhaiLibrary shanhaiLib;
     Campaign::FourClassicsLibrary fourClassicsLib;
+    Campaign::StoryArchiveLibrary storyArchiveLib;
     Campaign::DlcLibrary dlcLibrary;
     const auto dlcLoad = Campaign::DlcLibrary::Load("assets/dlc", dlcLibrary);
     if (!dlcLoad.ok) {
@@ -163,6 +165,18 @@ int main() {
     }
     for (const auto& rejected : classicsLoad.rejected) {
         std::fprintf(stderr, "Four Classics entry rejected (%s): %s\n",
+                     rejected.path.string().c_str(),
+                     rejected.reason.c_str());
+    }
+    const auto storyArchiveLoad = Campaign::StoryArchiveLibrary::Load(
+        "assets/stories", storyArchiveLib);
+    if (!storyArchiveLoad.ok) {
+        std::fprintf(stderr, "Story archive library failed: %s\n",
+                     storyArchiveLoad.reason.c_str());
+        return 1;
+    }
+    for (const auto& rejected : storyArchiveLoad.rejected) {
+        std::fprintf(stderr, "Story archive rejected (%s): %s\n",
                      rejected.path.string().c_str(),
                      rejected.reason.c_str());
     }
@@ -954,6 +968,65 @@ int main() {
                         ImGui::TextDisabled("文明與內容參考資料");
                         for (const auto& source : pack.sources) {
                             ImGui::BulletText("%s", source.title.c_str());
+                            ImGui::TextDisabled("%s", source.url.c_str());
+                        }
+                    }
+                    ImGui::EndChild();
+                    ImGui::EndTabItem();
+                }
+                if (ImGui::BeginTabItem("史事檔案")) {
+                    ImGui::BeginChild("##story-archive", ImVec2(0, 0),
+                                      false);
+                    ImGui::TextWrapped(
+                        "史實記錄與原創視角分開標示。此處內容是故事原型，"
+                        "任務目標尚未接入可遊玩戰役，傳說片段可略過。"
+                    );
+                    ImGui::Separator();
+                    const auto stories =
+                        Game::StoryArchiveRows(storyArchiveLib);
+                    if (stories.empty()) {
+                        ImGui::TextDisabled("尚無已載入的故事檔案。");
+                    }
+                    for (const auto& story : stories) {
+                        ImGui::BulletText("%s · %s",
+                                          story.title.c_str(),
+                                          story.period.c_str());
+                        ImGui::TextWrapped("%s", story.summary.c_str());
+                        for (const auto& beat : story.beats) {
+                            const char* label = "原創片段";
+                            if (beat.kind == "historical") {
+                                label = "史實記錄";
+                            } else if (beat.kind == "viewpoint") {
+                                label = "角色觀點（原創）";
+                            } else if (beat.kind == "folklore") {
+                                label = "民間傳說（可略過）";
+                            }
+                            ImGui::Text("%s · %s", label,
+                                        beat.speaker.c_str());
+                            ImGui::TextWrapped("%s", beat.text.c_str());
+                            if (!beat.sourceId.empty()) {
+                                for (const auto& source : story.sources) {
+                                    if (source.id == beat.sourceId) {
+                                        ImGui::TextDisabled("出處：%s",
+                                            source.title.c_str());
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        ImGui::Separator();
+                        ImGui::TextDisabled("原型中的目標");
+                        for (const auto& objective : story.objectives) {
+                            ImGui::BulletText("%s%s",
+                                objective.title.c_str(),
+                                objective.nonCombat ? "（非戰鬥）" : "");
+                            ImGui::TextWrapped("%s",
+                                               objective.description.c_str());
+                        }
+                        ImGui::Separator();
+                        ImGui::TextDisabled("史料來源");
+                        for (const auto& source : story.sources) {
+                            ImGui::TextWrapped("%s", source.title.c_str());
                             ImGui::TextDisabled("%s", source.url.c_str());
                         }
                     }

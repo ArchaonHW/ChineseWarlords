@@ -7,6 +7,7 @@
 #include "Campaign/Narrative/FourClassics.h"
 #include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/Shanhai.h"
+#include "Campaign/Narrative/StoryArchive.h"
 #include "Campaign/State/CampaignState.h"
 #include "Campaign/World/March.h"
 #include "Campaign/World/WorldMap.h"
@@ -59,6 +60,7 @@ const char* OverworldTabTitle(OverworldTab t) {
         case OverworldTab::Shanhai:    return "山海經";
         case OverworldTab::FourClassics: return "四大名著";
         case OverworldTab::DlcCatalog: return "DLC 內容";
+        case OverworldTab::StoryArchive: return "史事檔案";
         case OverworldTab::Auction:    return "拍賣";
     }
     return "?";
@@ -234,6 +236,36 @@ std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library) {
                 {figure.name, figure.office, figure.period, figure.summary,
                  source ? source->title : std::string{},
                  source ? source->url : std::string{}});
+        }
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
+std::vector<StoryArchiveRow> StoryArchiveRows(
+    const Campaign::StoryArchiveLibrary& library) {
+    std::vector<StoryArchiveRow> rows;
+    rows.reserve(library.Size());
+    for (const Campaign::StoryArchiveEntry& entry : library.Entries()) {
+        StoryArchiveRow row;
+        row.id = entry.id;
+        row.title = entry.title;
+        row.period = entry.period;
+        row.summary = entry.summary;
+        row.sources.reserve(entry.sources.size());
+        for (const auto& source : entry.sources) {
+            row.sources.push_back({source.id, source.title, source.url});
+        }
+        row.beats.reserve(entry.beats.size());
+        for (const auto& beat : entry.beats) {
+            row.beats.push_back({beat.id, beat.kind, beat.speaker,
+                                 beat.text, beat.sourceId, beat.optional});
+        }
+        row.objectives.reserve(entry.objectives.size());
+        for (const auto& objective : entry.objectives) {
+            row.objectives.push_back({objective.id, objective.title,
+                                      objective.description,
+                                      objective.nonCombat});
         }
         rows.push_back(std::move(row));
     }

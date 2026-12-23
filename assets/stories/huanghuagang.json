@@ -1,0 +1,100 @@
+{
+  "schema": "potato.storyarchive/1",
+  "id": "huanghuagang",
+  "title": "黃花崗七十二烈士",
+  "period": "1911-04-27（辛亥年三月廿九日）",
+  "summary": "以廣州起義為題的故事原型檔案。歷史結果固定，玩家目標聚焦訊息傳遞、秩序、救援與記錄保存。",
+  "sources": [
+    {
+      "id": "nmh-tablet",
+      "title": "國立歷史博物館：黃花岡七十二烈士碑拓片",
+      "url": "https://collections.culture.tw/nmh_collectionsweb/Collection?GID=MAMHMSM1MLM2"
+    },
+    {
+      "id": "national-museum",
+      "title": "中國國家博物館：黃花崗起義戰士",
+      "url": "https://www.chnmuseum.cn/zp/zpml/201812/t20181218_25815.shtml"
+    },
+    {
+      "id": "chiculture",
+      "title": "中國文化研究院：革命黨人武裝起義",
+      "url": "https://chiculture.org.hk/tc/photo-story/1820"
+    },
+    {
+      "id": "nlpi-timeline",
+      "title": "國立公共資訊圖書館：民國近代史—黃花崗起義",
+      "url": "https://edata.nlpi.edu.tw/CNH/event/event.aspx?ID=0000076"
+    }
+  ],
+  "beats": [
+    {
+      "id": "uprising-date",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1911年4月27日（農曆三月廿九日），中國同盟會在廣州發動起義，行動未能成功。",
+      "source_id": "nmh-tablet",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "burial-record",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "潘達微收殮七十二具遺骸並安葬於紅花崗，後稱黃花崗。七十二之名源自收殮與辨認記錄，不應直接當作整場事件全部死難者的總數。",
+      "source_id": "national-museum",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "count-context",
+      "kind": "historical",
+      "speaker": "史料說明",
+      "text": "後世資料指出，七十二是最初收殮且能確認姓名的遺骸數，烈士稱號與墓園記憶由此形成。",
+      "source_id": "chiculture",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "organizer-viewpoint",
+      "kind": "viewpoint",
+      "speaker": "原創虛構角色：廣州聯絡員",
+      "text": "回覆中斷後，我先帶同伴離開街口，再尋找能照料傷者的地方。此視角是創作，不是史料引言。",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "optional-city-god-tale",
+      "kind": "folklore",
+      "speaker": "原創寓言：城隍",
+      "text": "夢中的城隍只問：「路若不通，誰應先撤？」此段是可略過的原創寓言，不提供軍情，也不改變任務結果。",
+      "optional": true,
+      "affects_outcome": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "carry-message",
+      "title": "傳遞訊息",
+      "description": "尋找仍可通行的聯絡路線，記下訊息中斷的位置。",
+      "non_combat": true
+    },
+    {
+      "id": "protect-order",
+      "title": "維持隊伍秩序",
+      "description": "協助同伴整理隊伍，避免混亂把平民捲入衝突。",
+      "non_combat": true
+    },
+    {
+      "id": "assist-wounded",
+      "title": "協助傷者與居民",
+      "description": "辨認安全撤離方向，優先協助需要照料的人。",
+      "non_combat": true
+    },
+    {
+      "id": "preserve-records",
+      "title": "保存記錄",
+      "description": "整理可供事後查核的名冊與證言，不替真實人物編造引言。",
+      "non_combat": true
+    }
+  ]
+}
