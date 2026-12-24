@@ -1,0 +1,97 @@
+{
+  "schema": "potato.storyarchive/1",
+  "id": "wuchang",
+  "title": "武昌首義",
+  "period": "1911-10-10 至 1911-10-11",
+  "summary": "辛亥革命主線的第二個故事原型。此檔案記錄武昌起義爆發、湖北軍政府成立與消息傳播的初期脈絡；不提供改變歷史結果的分支。",
+  "sources": [
+    {
+      "id": "archives-taiwan",
+      "title": "國家發展委員會檔案管理局：百年記憶－憲法制訂歷程",
+      "url": "https://www.archives.gov.tw/ALohas/ALohasJournals.aspx?i=49"
+    },
+    {
+      "id": "wuhan-museum",
+      "title": "武漢市政府：武漢辛亥革命博物院（紅樓）",
+      "url": "https://www.huangpi.gov.cn/English/Living/TouristAttractions/202111/t20211117_1836033.shtml"
+    },
+    {
+      "id": "frus-oct-11",
+      "title": "美國國務院歷史學家辦公室：1911年10月11日北京電報（FRUS）",
+      "url": "https://history.state.gov/historicaldocuments/frus1912/d28"
+    },
+    {
+      "id": "frus-revolution-context",
+      "title": "美國國務院歷史學家辦公室：1911年中國革命歷程",
+      "url": "https://history.state.gov/milestones/1899-1913/chinese-rev"
+    }
+  ],
+  "beats": [
+    {
+      "id": "uprising-begins",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1911年10月10日，武昌起義爆發，並引發各地革命局勢的連鎖變化。",
+      "source_id": "archives-taiwan",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "red-chamber",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "起義軍政府設於湖北諮議局舊址，後因紅色外牆而被稱為紅樓。",
+      "source_id": "wuhan-museum",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "contemporary-report",
+      "kind": "historical",
+      "speaker": "同時代外國外交電報摘要",
+      "text": "1911年10月11日自北京發出的美國外交電報稱，起事者已控制武昌。這是當時外交人員的報告，應與其他史料互校。",
+      "source_id": "frus-oct-11",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "provinces-respond",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "武昌起義後，各省陸續宣布獨立；革命發展不是單一城市行動即可完整說明。",
+      "source_id": "archives-taiwan",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "courier-viewpoint",
+      "kind": "viewpoint",
+      "speaker": "原創虛構角色：湖北通訊員",
+      "text": "我先核對收件地與送達時間，再把尚未確認的消息標上疑問。此視角是創作，不是史料引言。",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "optional-night-watch",
+      "kind": "original",
+      "speaker": "原創片段：城門值夜者",
+      "text": "街上傳來不同版本的消息，值夜者把每一份傳聞分開抄錄，等待能夠查證的回報。",
+      "optional": true,
+      "affects_outcome": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "verify-messages",
+      "title": "核對消息來源",
+      "description": "把已確認的記錄與尚待查證的傳聞分開保存。",
+      "non_combat": true
+    },
+    {
+      "id": "preserve-civic-records",
+      "title": "保存公共記錄",
+      "description": "協助整理可以交由後續檢視的公告與名冊。",
+      "non_combat": true
+    }
+  ]
+}
