@@ -24,6 +24,7 @@
 #include "Campaign/Narrative/BencaoCodex.h"
 #include "Campaign/Dlc/DlcLibrary.h"
 #include "Campaign/Narrative/FourClassics.h"
+#include "Campaign/Narrative/StoryArchive.h"
 #include "Campaign/Narrative/Shanhai.h"
 #include "Campaign/Narrative/IntelLedger.h"
 #include "Campaign/Roster/Roster.h"
@@ -741,6 +742,45 @@ int main() {
                   Potato::Game::OverworldTab::DlcCatalog)) ==
                   "DLC 內容",
               "drawer: shared DLC catalog tab is titled");
+    }
+
+    // --- story archive projection preserves labels, sources and goals ---
+    {
+        const fs::path dir = TestDir();
+        WriteFile(dir, "huanghuagang.json", R"json({
+          "schema":"potato.storyarchive/1",
+          "id":"huanghuagang","title":"黃花崗七十二烈士",
+          "period":"1911-04-27","summary":"故事原型",
+          "sources":[{"id":"museum","title":"館藏","url":"https://example.org/source"}],
+          "beats":[
+            {"id":"fact","kind":"historical","speaker":"史實",
+             "text":"起義日期","source_id":"museum",
+             "optional":false,"affects_outcome":false},
+            {"id":"tale","kind":"folklore","speaker":"原創寓言",
+             "text":"可略過","optional":true,"affects_outcome":false}],
+          "objectives":[{"id":"aid","title":"協助傷者",
+            "description":"非戰鬥目標","non_combat":true}]
+        })json");
+        Potato::Campaign::StoryArchiveLibrary lib;
+        const auto loaded =
+            Potato::Campaign::StoryArchiveLibrary::Load(dir, lib);
+        Check(loaded.ok && loaded.rejected.empty() && lib.Size() == 1,
+              "drawer: story archive library loads");
+        fs::remove(dir / "huanghuagang.json");
+        const auto rows = Potato::Game::StoryArchiveRows(lib);
+        Check(rows.size() == 1 && rows[0].title == "黃花崗七十二烈士" &&
+                  rows[0].beats.size() == 2 &&
+                  rows[0].beats[0].kind == "historical" &&
+                  rows[0].beats[0].sourceId == "museum" &&
+                  rows[0].beats[1].kind == "folklore" &&
+                  rows[0].beats[1].optional,
+              "drawer: archive preserves provenance labels and sources");
+        Check(rows.size() == 1 && rows[0].objectives.size() == 1 &&
+                  rows[0].objectives[0].nonCombat,
+              "drawer: prototype objectives preserve their non-combat tag");
+        Check(std::string(Potato::Game::OverworldTabTitle(
+                  Potato::Game::OverworldTab::StoryArchive)) == "史事檔案",
+              "drawer: story archive tab is titled");
     }
 
     // ---------- 13.5: creation screen view-model ----------

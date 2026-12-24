@@ -19,6 +19,7 @@ class CampaignState;
 class EncounterLibrary;
 class FourClassicsLibrary;
 class DlcLibrary;
+class StoryArchiveLibrary;
 class IntelLedger;
 class Ledger;
 class ShanhaiLibrary;
@@ -81,9 +82,10 @@ enum class OverworldTab : std::uint8_t {
     Shanhai,       // 山海經 — source-cited classic entries
     FourClassics,  // 四大名著 — source-cited novel entries
     DlcCatalog,    // DLC 內容 — source-backed optional packs
+    StoryArchive,  // 史事檔案 — source-labeled story prototypes
     Auction,       // 拍賣   — recruit contract proxy auction
 };
-constexpr std::size_t kOverworldTabCount = 10;
+constexpr std::size_t kOverworldTabCount = 11;
 // CJK section title ("行軍令", …) — presentation vocabulary.
 const char* OverworldTabTitle(OverworldTab t);
 
@@ -219,6 +221,37 @@ struct DlcRow {
     std::vector<DlcFigureRow> figures;
 };
 std::vector<DlcRow> DlcRows(const Campaign::DlcLibrary& library);
+
+struct StoryArchiveSourceRow {
+    std::string id;
+    std::string title;
+    std::string url;
+};
+struct StoryArchiveBeatRow {
+    std::string id;
+    std::string kind;
+    std::string speaker;
+    std::string text;
+    std::string sourceId;
+    bool optional = false;
+};
+struct StoryArchiveObjectiveRow {
+    std::string id;
+    std::string title;
+    std::string description;
+    bool nonCombat = false;
+};
+struct StoryArchiveRow {
+    std::string id;
+    std::string title;
+    std::string period;
+    std::string summary;
+    std::vector<StoryArchiveSourceRow> sources;
+    std::vector<StoryArchiveBeatRow> beats;
+    std::vector<StoryArchiveObjectiveRow> objectives;
+};
+std::vector<StoryArchiveRow> StoryArchiveRows(
+    const Campaign::StoryArchiveLibrary& library);
 
 // --- two-step march --------------------------------------------
 //
