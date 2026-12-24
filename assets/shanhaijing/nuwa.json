@@ -1,0 +1,12 @@
+{
+  "schema": "potato.shanhaijing/1",
+  "id": "nuwa",
+  "section": "淮南子",
+  "name": "女媧",
+  "description": "女媧不見於山海經本文，僅大荒西經記女媧之腸化為十神；煉五色石補蒼天見淮南子·覽冥訓，摶黃土作人見風俗通義（太平御覽引）。條目照實標明實際出處。",
+  "excerpt": "女媧煉五色石以補蒼天",
+  "source": "淮南子·覽冥訓",
+  "lang": {
+    "zh-tw": true
+  }
+}
