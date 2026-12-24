@@ -28,8 +28,9 @@ int main() {
     const auto loaded = StoryArchiveLibrary::Load(
         POTATO_STORY_ARCHIVE_DIR, library);
     Check(loaded.ok && loaded.rejected.empty(),
-          "load the versioned Huanghuagang story archive");
-    Check(library.Size() == 1, "one first-story archive is registered");
+          "load all versioned Republican story archives");
+    Check(library.Size() == 2,
+          "register the Huanghuagang and Wuchang story archives");
 
     const auto* story = library.Find("huanghuagang");
     Check(story && story->title == "黃花崗七十二烈士" &&
@@ -60,6 +61,26 @@ int main() {
     Check(story && story->objectives.size() >= 3,
           "include non-combat prototype objectives");
 
+    const auto* wuchang = library.Find("wuchang");
+    Check(wuchang && wuchang->title == "武昌首義" &&
+              wuchang->period == "1911-10-10 至 1911-10-11",
+          "register the Wuchang story with its dated opening events");
+    Check(wuchang && wuchang->sources.size() >= 2,
+          "include official and contemporary Wuchang source references");
+    bool sourcedWuchangFacts = wuchang != nullptr;
+    if (wuchang) {
+        for (const auto& beat : wuchang->beats) {
+            if (beat.kind == "historical") {
+                sourcedWuchangFacts = sourcedWuchangFacts &&
+                    wuchang->FindSource(beat.sourceId) != nullptr;
+            }
+        }
+    }
+    Check(sourcedWuchangFacts,
+          "Wuchang historical beats cite registered sources");
+    Check(wuchang && wuchang->objectives.size() >= 2,
+          "include non-combat Wuchang prototype objectives");
+
     const auto unique = std::chrono::steady_clock::now()
                             .time_since_epoch().count();
     const auto badDir = std::filesystem::temp_directory_path() /
@@ -75,8 +96,9 @@ int main() {
         const auto rejected = StoryArchiveLibrary::Load(badDir, library);
         Check(!rejected.ok && !rejected.rejected.empty(),
               "reject an unsupported story archive schema");
-        Check(library.Size() == 1 &&
-                  library.Find("huanghuagang") != nullptr,
+        Check(library.Size() == 2 &&
+                  library.Find("huanghuagang") != nullptr &&
+                  library.Find("wuchang") != nullptr,
               "bad schema does not mutate the loaded library");
         std::filesystem::remove_all(badDir, ec);
     }
