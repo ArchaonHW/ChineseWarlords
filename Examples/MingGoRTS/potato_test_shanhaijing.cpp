@@ -26,7 +26,7 @@ int main() {
                                              library);
     Check(loaded.ok, "load versioned Shan Hai Jing content");
     Check(loaded.rejected.empty(), "all shipped entries validate");
-    Check(library.Size() == 11, "eleven entries are registered");
+    Check(library.Size() == 15, "fifteen entries are registered");
 
     const auto* fox = library.Find("jiuweihu");
     Check(fox && fox->name == "九尾狐" &&
@@ -78,6 +78,24 @@ int main() {
     const auto* baize = library.Find("baize");
     Check(baize && baize->source == "軒轅本紀",
           "register Baize with its Xuanyuan Benji citation");
+
+    const auto* kuafu = library.Find("kuafu");
+    Check(kuafu && kuafu->name == "夸父" &&
+              kuafu->source == "山海經·海外北經",
+          "register Kuafu from the Overseas Northern chapter");
+
+    const auto* zhulong = library.Find("zhulong");
+    Check(zhulong && zhulong->section == "大荒北經" &&
+              zhulong->excerpt.find("其視乃明") != std::string::npos,
+          "register Zhulong from the Great Wilderness Northern chapter");
+
+    const auto* xiwangmu = library.Find("xiwangmu");
+    Check(xiwangmu && xiwangmu->source == "山海經·西山經·玉山",
+          "register Xiwangmu from the Western Mountains chapter");
+
+    const auto* nuwa = library.Find("nuwa");
+    Check(nuwa && nuwa->source == "淮南子·覽冥訓",
+          "register Nuwa with its Huainanzi citation");
 
     bool complete = true;
     for (const auto& entry : library.Entries()) {
