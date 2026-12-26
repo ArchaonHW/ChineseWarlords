@@ -29,8 +29,8 @@ int main() {
         POTATO_STORY_ARCHIVE_DIR, library);
     Check(loaded.ok && loaded.rejected.empty(),
           "load all versioned Republican story archives");
-    Check(library.Size() == 2,
-          "register the Huanghuagang and Wuchang story archives");
+    Check(library.Size() == 3,
+          "register the first three Republican story archives");
 
     const auto* story = library.Find("huanghuagang");
     Check(story && story->title == "黃花崗七十二烈士" &&
@@ -81,6 +81,26 @@ int main() {
     Check(wuchang && wuchang->objectives.size() >= 2,
           "include non-combat Wuchang prototype objectives");
 
+    const auto* yangxia = library.Find("yangxia");
+    Check(yangxia && yangxia->title == "陽夏保衛戰" &&
+              yangxia->period == "1911-10-18 至 1911-11-27",
+          "register the Yangxia story with its documented date range");
+    Check(yangxia && yangxia->sources.size() >= 2,
+          "include government archive and museum references for Yangxia");
+    bool sourcedYangxiaFacts = yangxia != nullptr;
+    if (yangxia) {
+        for (const auto& beat : yangxia->beats) {
+            if (beat.kind == "historical") {
+                sourcedYangxiaFacts = sourcedYangxiaFacts &&
+                    yangxia->FindSource(beat.sourceId) != nullptr;
+            }
+        }
+    }
+    Check(sourcedYangxiaFacts,
+          "Yangxia historical beats cite registered sources");
+    Check(yangxia && yangxia->objectives.size() >= 2,
+          "include non-combat Yangxia prototype objectives");
+
     const auto unique = std::chrono::steady_clock::now()
                             .time_since_epoch().count();
     const auto badDir = std::filesystem::temp_directory_path() /
@@ -96,9 +116,10 @@ int main() {
         const auto rejected = StoryArchiveLibrary::Load(badDir, library);
         Check(!rejected.ok && !rejected.rejected.empty(),
               "reject an unsupported story archive schema");
-        Check(library.Size() == 2 &&
+        Check(library.Size() == 3 &&
                   library.Find("huanghuagang") != nullptr &&
-                  library.Find("wuchang") != nullptr,
+                  library.Find("wuchang") != nullptr &&
+                  library.Find("yangxia") != nullptr,
               "bad schema does not mutate the loaded library");
         std::filesystem::remove_all(badDir, ec);
     }

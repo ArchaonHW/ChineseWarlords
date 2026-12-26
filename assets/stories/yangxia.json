@@ -1,0 +1,98 @@
+{
+  "schema": "potato.storyarchive/1",
+  "id": "yangxia",
+  "title": "陽夏保衛戰",
+  "period": "1911-10-18 至 1911-11-27",
+  "summary": "辛亥革命主線《陽夏保衛戰》的故事原型，記錄漢口與漢陽的防守及其失守。玩家可影響救援、秩序和檔案保存；故事不改寫戰役結果。",
+  "sources": [
+    {
+      "id": "wuchang-museum-exhibition",
+      "title": "武昌區人民政府：辛亥革命武昌起義紀念館展覽介紹",
+      "url": "https://www.wuchang.gov.cn/zjwc/wcly/you/zmjd/202005/t20200507_1241528.html"
+    },
+    {
+      "id": "guangdong-huang-xing",
+      "title": "廣東省檔案館：陽夏保衛戰／黃興",
+      "url": "https://da.gd.gov.cn/portal_home/wap/archivesDetail/4278"
+    },
+    {
+      "id": "guangdong-hanyang",
+      "title": "廣東省檔案館：陽夏保衛戰／11月27日漢陽失陷",
+      "url": "https://www.da.gd.gov.cn/portal_home/archives/viewImg/4293"
+    }
+  ],
+  "beats": [
+    {
+      "id": "campaign-start",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1911年10月18日起，革命軍在漢口與漢陽抵抗清軍進攻，這場戰事被稱為陽夏之役。",
+      "source_id": "wuchang-museum-exhibition",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "huang-xing-arrives",
+      "kind": "historical",
+      "speaker": "檔案記錄",
+      "text": "廣東省檔案館資料記載，黃興於1911年10月28日抵達武昌，隨後前往漢口督陣並擔任民軍戰時總司令。",
+      "source_id": "guangdong-huang-xing",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "hanyang-falls",
+      "kind": "historical",
+      "speaker": "檔案記錄",
+      "text": "1911年11月27日漢陽失守，民軍退守武昌，兩軍隔長江對峙。",
+      "source_id": "guangdong-hanyang",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "time-and-response",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "官方展覽資料指出，漢口與漢陽的抵抗為各省響應武昌起義爭取了時間。這項戰略背景不把傷亡描寫成玩家獎勵。",
+      "source_id": "wuchang-museum-exhibition",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "relief-clerk-viewpoint",
+      "kind": "viewpoint",
+      "speaker": "原創虛構角色：渡口救護物資記錄員",
+      "text": "我把送達的藥品、未能送達的箱件和需要撤離的人分開記錄，免得混亂掩蓋缺口。此視角為創作，不是史料引言。",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "optional-river-note",
+      "kind": "original",
+      "speaker": "原創片段：江岸居民",
+      "text": "夜裡聽見渡船來回，居民在紙上記下可以通行的時段，並提醒彼此不要把未確認的消息當成命令。",
+      "optional": true,
+      "affects_outcome": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "record-relief-supplies",
+      "title": "登錄救護物資",
+      "description": "記下已送達、短缺及需要轉交的物資，不把物資消耗轉成戰鬥分數。",
+      "non_combat": true
+    },
+    {
+      "id": "organize-civilian-records",
+      "title": "整理居民撤離記錄",
+      "description": "協助核對撤離名冊與可用路線，將未確認消息標明待查。",
+      "non_combat": true
+    },
+    {
+      "id": "preserve-testimony",
+      "title": "保存戰後證言",
+      "description": "保留不同身分的記錄，並清楚區分史實、觀點與原創片段。",
+      "non_combat": true
+    }
+  ]
+}
