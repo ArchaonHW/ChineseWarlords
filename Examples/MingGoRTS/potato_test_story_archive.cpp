@@ -29,8 +29,8 @@ int main() {
         POTATO_STORY_ARCHIVE_DIR, library);
     Check(loaded.ok && loaded.rejected.empty(),
           "load all versioned Republican story archives");
-    Check(library.Size() == 3,
-          "register the first three Republican story archives");
+    Check(library.Size() == 4,
+          "register the first four Republican story archives");
 
     const auto* story = library.Find("huanghuagang");
     Check(story && story->title == "黃花崗七十二烈士" &&
@@ -101,6 +101,26 @@ int main() {
     Check(yangxia && yangxia->objectives.size() >= 2,
           "include non-combat Yangxia prototype objectives");
 
+    const auto* foundation = library.Find("republic_foundation");
+    Check(foundation && foundation->title == "民國肇建" &&
+              foundation->period == "1911-12-29 至 1912-03-11",
+          "register the Republic foundation story and date range");
+    Check(foundation && foundation->sources.size() >= 3,
+          "include official references for the constitutional transition");
+    bool sourcedFoundationFacts = foundation != nullptr;
+    if (foundation) {
+        for (const auto& beat : foundation->beats) {
+            if (beat.kind == "historical") {
+                sourcedFoundationFacts = sourcedFoundationFacts &&
+                    foundation->FindSource(beat.sourceId) != nullptr;
+            }
+        }
+    }
+    Check(sourcedFoundationFacts,
+          "Republic foundation historical beats cite registered sources");
+    Check(foundation && foundation->objectives.size() >= 2,
+          "include non-combat Republic foundation prototype objectives");
+
     const auto unique = std::chrono::steady_clock::now()
                             .time_since_epoch().count();
     const auto badDir = std::filesystem::temp_directory_path() /
@@ -116,10 +136,11 @@ int main() {
         const auto rejected = StoryArchiveLibrary::Load(badDir, library);
         Check(!rejected.ok && !rejected.rejected.empty(),
               "reject an unsupported story archive schema");
-        Check(library.Size() == 3 &&
+        Check(library.Size() == 4 &&
                   library.Find("huanghuagang") != nullptr &&
                   library.Find("wuchang") != nullptr &&
-                  library.Find("yangxia") != nullptr,
+                  library.Find("yangxia") != nullptr &&
+                  library.Find("republic_foundation") != nullptr,
               "bad schema does not mutate the loaded library");
         std::filesystem::remove_all(badDir, ec);
     }
