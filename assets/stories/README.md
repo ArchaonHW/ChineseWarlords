@@ -28,6 +28,7 @@
 
 民國肇建記錄對照以下博物館、官方資料與人物史料資料庫：
 
+- [辛亥革命博物院：辛亥革命年表](https://720.1911museum.cn/list_30.html)
 - [辛亥革命博物院：共和之基－辛亥革命歷史陳列](https://www.1911museum.cn/view_59.html)
 - [中華民國總統府：中華民國簡介－國父](https://www.president.gov.tw/Page/49)
 - [國立國父紀念館中山學術資料庫：公布中華民國臨時約法](https://sunology.yatsen.gov.tw/detail/c730e283a8a15f7f9f1b6fbbae06f75f/)

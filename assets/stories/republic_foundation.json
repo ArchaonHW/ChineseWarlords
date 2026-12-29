@@ -11,6 +11,11 @@
       "url": "https://www.1911museum.cn/view_59.html"
     },
     {
+      "id": "1911-timeline",
+      "title": "辛亥革命博物院：辛亥革命年表",
+      "url": "https://720.1911museum.cn/list_30.html"
+    },
+    {
       "id": "president-office",
       "title": "中華民國總統府：中華民國簡介－國父",
       "url": "https://www.president.gov.tw/Page/49"
@@ -27,7 +32,7 @@
       "kind": "historical",
       "speaker": "史實記錄",
       "text": "1911年12月29日，各省代表會在南京選舉孫中山為中華民國臨時大總統。",
-      "source_id": "1911-museum",
+      "source_id": "1911-timeline",
       "optional": false,
       "affects_outcome": false
     },
