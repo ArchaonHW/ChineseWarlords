@@ -1,0 +1,112 @@
+{
+  "schema": "potato.storyarchive/1",
+  "id": "republic_foundation",
+  "title": "民國肇建",
+  "period": "1911-12-29 至 1912-03-11",
+  "summary": "辛亥革命主線的制度轉折故事原型。從選出臨時大總統、南京臨時政府成立與清帝退位，延伸到臨時約法公布；呈現交接與制度建立，不把政治協商簡化成單一人物的選擇。",
+  "sources": [
+    {
+      "id": "1911-museum",
+      "title": "辛亥革命博物院：辛亥革命年表與共和之基展覽",
+      "url": "https://www.1911museum.cn/view_59.html"
+    },
+    {
+      "id": "1911-timeline",
+      "title": "辛亥革命博物院：辛亥革命年表",
+      "url": "https://720.1911museum.cn/list_30.html"
+    },
+    {
+      "id": "president-office",
+      "title": "中華民國總統府：中華民國簡介－國父",
+      "url": "https://www.president.gov.tw/Page/49"
+    },
+    {
+      "id": "sun-yat-sen-memorial",
+      "title": "國立國父紀念館中山學術資料庫：公布中華民國臨時約法",
+      "url": "https://sunology.yatsen.gov.tw/detail/c730e283a8a15f7f9f1b6fbbae06f75f/"
+    }
+  ],
+  "beats": [
+    {
+      "id": "president-election",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1911年12月29日，各省代表會在南京選舉孫中山為中華民國臨時大總統。",
+      "source_id": "1911-timeline",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "nanjing-government",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1912年1月1日，孫中山在南京宣誓就任臨時大總統，南京臨時政府成立。",
+      "source_id": "1911-museum",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "abdication",
+      "kind": "historical",
+      "speaker": "史實記錄",
+      "text": "1912年2月12日，清帝宣布退位，清王朝結束。此後的共和制度仍須透過政治協商與法律安排建立。",
+      "source_id": "1911-museum",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "presidential-transition",
+      "kind": "historical",
+      "speaker": "官方史料整理",
+      "text": "孫中山為回應南北議和要求，向參議院辭職並舉薦袁世凱接任；這項權力交接發生在多方協商脈絡中。",
+      "source_id": "president-office",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "provisional-law",
+      "kind": "historical",
+      "speaker": "史料記錄",
+      "text": "1912年3月11日，孫中山公布參議院議決的《中華民國臨時約法》。該文件列出人民、參議院、臨時大總統、國務員與法院等制度安排。",
+      "source_id": "sun-yat-sen-memorial",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "records-clerk-viewpoint",
+      "kind": "viewpoint",
+      "speaker": "原創虛構角色：南京公文抄錄員",
+      "text": "我把已公布的命令、尚待交接的名冊和仍在協商的事項分冊整理。每份文件都有日期，但日期不能替各方作出同意。此視角為創作，不是史料引言。",
+      "optional": false,
+      "affects_outcome": false
+    },
+    {
+      "id": "public-notice-original",
+      "kind": "original",
+      "speaker": "原創片段：臨時政府文書室",
+      "text": "值班人員逐張核對公告的抄本與送達地點，並將尚未確認的消息另行註記。",
+      "optional": true,
+      "affects_outcome": false
+    }
+  ],
+  "objectives": [
+    {
+      "id": "preserve-handover-records",
+      "title": "整理交接公文",
+      "description": "區分已生效命令、待交接事項與仍在協商的內容，留下可查核的記錄。",
+      "non_combat": true
+    },
+    {
+      "id": "deliver-public-notices",
+      "title": "核對公告送達",
+      "description": "確認公共公告送達哪些機關與城鎮，將未送達處標記出來。",
+      "non_combat": true
+    },
+    {
+      "id": "record-different-views",
+      "title": "保存不同立場的紀錄",
+      "description": "保存各方對制度與交接的不同意見，不將協商寫成全體共識。",
+      "non_combat": true
+    }
+  ]
+}
